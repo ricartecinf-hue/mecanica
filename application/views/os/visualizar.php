@@ -33,7 +33,9 @@ $dados = $campos([
         : $os->nomeCliente,
     'Contato' => trim(implode(' · ', array_filter([$os->celular_cliente, $os->telefone_cliente]))),
     'Técnico responsável' => $os->nome,
-    'Veículo' => veiculoDaOs($os) ? veiculoRotulo(veiculoDaOs($os)) : null,
+    'Veículo' => veiculoDaOs($os)
+        ? ($pode['ver_cliente'] ? component('link', ['label' => veiculoRotulo(veiculoDaOs($os)), 'href' => site_url('veiculos/historico/' . (int) $os->veiculos_id)]) : veiculoRotulo(veiculoDaOs($os)))
+        : null,
     'Km de entrada' => veiculoKmExibicao($os->km_entrada ?? null),
     'Entrada' => dataBr($os->dataInicial),
     'Previsão de entrega' => dataBr($os->dataFinal),

@@ -72,4 +72,35 @@ class Veiculos_model extends CI_Model
             ->group_start()->where('km IS NULL', null, false)->or_where('km <', $km)->group_end()
             ->update('veiculos', ['km' => $km, 'atualizado_em' => date('Y-m-d H:i:s')]);
     }
+
+    /**
+     * Busca da topbar (Ctrl+K e a completa): placa (com ou sem traço) ou
+     * modelo, com o nome do cliente. Sem a tabela (migration pendente), nada.
+     *
+     * @return list<object>
+     */
+    public function buscar(string $termo, int $limite = 5): array
+    {
+        $placa = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $termo));
+        if (! $this->db->table_exists('veiculos') || ($placa === '' && trim($termo) === '')) {
+            return [];
+        }
+
+        $this->db->select('veiculos.*, clientes.nomeCliente')
+            ->join('clientes', 'clientes.idClientes = veiculos.clientes_id', 'left')
+            ->group_start()->like('veiculos.modelo', trim($termo));
+        if ($placa !== '') {
+            $this->db->or_like('veiculos.placa', $placa);
+        }
+
+        return $this->db->group_end()->order_by('veiculos.placa')->limit($limite)->get('veiculos')->result();
+    }
+
+    /** O veículo com o nome do cliente dono, para a tela de histórico. */
+    public function comCliente(int $id): ?object
+    {
+        return $this->db->select('veiculos.*, clientes.nomeCliente, clientes.idClientes')
+            ->join('clientes', 'clientes.idClientes = veiculos.clientes_id', 'left')
+            ->where('veiculos.id', $id)->limit(1)->get('veiculos')->row() ?: null;
+    }
 }

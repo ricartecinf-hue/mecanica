@@ -149,6 +149,45 @@ class Veiculos extends MY_Controller
         redirect($voltar);
     }
 
+    /**
+     * Histórico do veículo (etapa 2): os dados do carro e todas as OS dele, da
+     * mais recente para a mais antiga, com km, status, serviços, peças e total.
+     * Pede ver cliente e ver OS.
+     */
+    public function historico()
+    {
+        if (! $this->permission->checkPermission($this->session->userdata('permissao'), 'vCliente')) {
+            $this->session->set_flashdata('error', 'Você não tem permissão para visualizar clientes.');
+            redirect(base_url());
+        }
+        if (! $this->permission->checkPermission($this->session->userdata('permissao'), 'vOs')) {
+            $this->session->set_flashdata('error', 'Você não tem permissão para visualizar O.S.');
+            redirect(base_url());
+        }
+
+        $veiculo = is_numeric($this->uri->segment(3)) ? $this->veiculos_model->comCliente((int) $this->uri->segment(3)) : null;
+        if (! $veiculo) {
+            $this->session->set_flashdata('error', 'Veículo não encontrado.');
+            redirect('clientes/gerenciar');
+        }
+
+        $this->load->model('os_model');
+        $this->load->helper('os');
+        $os = $this->os_model->listar(['veiculo' => (string) $veiculo->id], 500, 0);
+
+        $this->data['veiculo'] = $veiculo;
+        $this->data['os'] = $os;
+        $this->data['itens'] = $this->os_model->itensDasOs(array_map(static fn ($o) => (int) $o->idOs, $os));
+        $this->data['total_gasto'] = array_sum(array_map(static fn ($o) => osCancelada($o) ? 0 : (float) $o->total, $os));
+        $this->data['pode'] = ['editar' => $this->permite('eCliente')];
+        if ($this->data['pode']['editar']) {
+            $this->data['topbar_acao'] = ['label' => 'Editar veículo', 'icon' => 'pencil', 'href' => site_url('veiculos/editar/' . (int) $veiculo->id)];
+        }
+        $this->data['view'] = 'veiculos/historico';
+
+        return $this->layout();
+    }
+
     /** Veículos do cliente para o formulário da OS: {result, veiculos: [{id, rotulo, km}]}. */
     public function doCliente()
     {

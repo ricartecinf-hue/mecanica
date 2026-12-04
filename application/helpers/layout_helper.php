@@ -249,6 +249,7 @@ if (! defined('LAYOUT_ROTULOS')) {
         'desativardoisfatores' => 'Autenticação em dois fatores',
         'minhaconta' => 'Minha conta',
         'veiculos' => 'Veículos',
+        'historico' => 'Histórico',
     ]);
 }
 

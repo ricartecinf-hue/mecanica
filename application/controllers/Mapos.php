@@ -468,11 +468,17 @@ class Mapos extends MY_Controller
         $termo = mb_substr(trim((string) $this->input->get('termo')), 0, 100);
         $pode = [
             'clientes' => $this->permite('vCliente'),
+            'veiculos' => $this->permite('vCliente') && $this->permite('vOs'),
             'os' => $this->permite('vOs'),
             'produtos' => $this->permite('vProduto'),
             'servicos' => $this->permite('vServico'),
         ];
         $resultados = $termo === '' ? [] : $this->mapos_model->pesquisar($termo);
+        if ($termo !== '' && $pode['veiculos']) {
+            $this->load->model('veiculos_model');
+            $this->load->helper('veiculos');
+            $resultados['veiculos'] = $this->veiculos_model->buscar($termo, 15);
+        }
 
         $this->data['termo'] = $termo;
         $this->data['pode'] = $pode + [
@@ -508,6 +514,15 @@ class Mapos extends MY_Controller
                     'detalhe' => trim(implode(' · ', array_filter([(string) $c->documento, (string) ($c->celular ?: $c->telefone)]))),
                     'url' => site_url('clientes/visualizar/' . (int) $c->idClientes),
                 ], $r['clientes'])];
+            }
+            if ($this->permite('vCliente') && $this->permite('vOs')) {
+                $this->load->model('veiculos_model');
+                $this->load->helper('veiculos');
+                $grupos[] = ['chave' => 'veiculos', 'titulo' => 'Veículos', 'itens' => array_map(static fn ($v) => [
+                    'titulo' => veiculoPlacaExibicao($v->placa),
+                    'detalhe' => trim(implode(' · ', array_filter([veiculoDescricao($v), (string) $v->nomeCliente]))),
+                    'url' => site_url('veiculos/historico/' . (int) $v->id),
+                ], $this->veiculos_model->buscar($termo))];
             }
             if ($this->permite('vOs')) {
                 $grupos[] = ['chave' => 'os', 'titulo' => 'Ordens de serviço', 'itens' => array_map(static fn ($o) => [

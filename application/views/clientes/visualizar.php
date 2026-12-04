@@ -7,8 +7,9 @@
  *   ghost, e confirma num modal-confirm.
  * - Abas por link (?aba=dados|veiculos|os|vendas), com o total de cada
  *   lista: só a aba aberta consulta os veículos, as OS ou as vendas.
- * - Veículos (Mecanica): lista sem paginação, com editar e excluir (modal
- *   único preenchido por data-valor-*); "Novo veículo" em outline.
+ * - Veículos (Mecanica): lista sem paginação, com histórico (placa e ícone),
+ *   editar e excluir (modal único preenchido por data-valor-*); "Novo
+ *   veículo" em outline.
  * - OS e vendas, das mais recentes às mais antigas, em data-table paginada
  *   (?inicio=), com status em pill-status e as ações conforme as permissões
  *   de OS e de vendas.
@@ -115,13 +116,16 @@ $secoes = [
             'rows' => $veiculos,
             'empty' => component('empty-state', ['title' => 'Nenhum veículo', 'message' => 'Cadastre os veículos do cliente para escolher na OS.', 'icon' => 'car', 'class' => 'border-0']),
             'columns' => [
-                ['label' => 'Placa', 'nowrap' => true, 'render' => fn ($v) => veiculoPlacaExibicao($v->placa)],
+                ['label' => 'Placa', 'nowrap' => true, 'render' => fn ($v) => $pode['ver_os'] ? component('link', ['label' => veiculoPlacaExibicao($v->placa), 'href' => site_url('veiculos/historico/' . $v->id), 'class' => 'font-medium']) : veiculoPlacaExibicao($v->placa)],
                 ['label' => 'Veículo', 'class' => 'min-w-48', 'render' => fn ($v) => veiculoDescricao($v) ?: '—'],
                 ['label' => 'Combustível', 'nowrap' => true, 'hide_until' => 'md', 'render' => fn ($v) => $v->combustivel ?: '—'],
                 ['label' => 'Km', 'align' => 'right', 'nowrap' => true, 'render' => fn ($v) => veiculoKmExibicao($v->km) ?: '—'],
                 ['label' => 'Ações', 'align' => 'right', 'nowrap' => true, 'render' => function ($v) use ($pode) {
                     $acoes = [];
                     $placa = veiculoPlacaExibicao($v->placa);
+                    if ($pode['ver_os']) {
+                        $acoes[] = component('button', ['label' => 'Histórico do veículo ' . $placa, 'icon' => 'history', 'icon_only' => true, 'variant' => 'ghost', 'size' => 'sm', 'href' => site_url('veiculos/historico/' . $v->id)]);
+                    }
                     if ($pode['editar']) {
                         $acoes[] = component('button', ['label' => 'Editar veículo ' . $placa, 'icon' => 'pencil', 'icon_only' => true, 'variant' => 'ghost', 'size' => 'sm', 'href' => site_url('veiculos/editar/' . $v->id)]);
                     }

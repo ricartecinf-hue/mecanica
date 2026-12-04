@@ -6,11 +6,14 @@
  *
  * @var string       $termo
  * @var list<object> $clientes
+ * @var list<object> $veiculos  Mecanica: placa ou modelo (Veiculos_model::buscar())
  * @var list<object> $os
  * @var list<object> $produtos
  * @var list<object> $servicos
  * @var array<string, bool> $pode
  */
+$veiculos ??= [];
+$pode['veiculos'] ??= false;
 $acao = static fn (string $rotulo, string $icone, string $url) => component('button', ['label' => $rotulo, 'icon' => $icone, 'icon_only' => true, 'variant' => 'ghost', 'size' => 'sm', 'href' => site_url($url)]);
 
 $grupos = [
@@ -28,6 +31,18 @@ $grupos = [
                 $acao('Ver ' . $c->nomeCliente, 'eye', 'clientes/visualizar/' . (int) $c->idClientes),
                 $pode['editar_cliente'] ? $acao('Editar ' . $c->nomeCliente, 'pencil', 'clientes/editar/' . (int) $c->idClientes) : null,
             ])],
+        ],
+    ],
+    'veiculos' => [
+        'titulo' => 'Veículos',
+        'icone' => 'car',
+        'vazio' => 'Nenhum veículo encontrado.',
+        'linhas' => $veiculos,
+        'colunas' => [
+            ['label' => 'Placa', 'nowrap' => true, 'render' => fn ($v) => component('link', ['label' => veiculoPlacaExibicao($v->placa), 'href' => site_url('veiculos/historico/' . (int) $v->id), 'class' => 'font-medium'])],
+            ['label' => 'Veículo', 'class' => 'min-w-32 [overflow-wrap:anywhere]', 'render' => fn ($v) => veiculoDescricao($v) ?: '—'],
+            ['label' => 'Cliente', 'class' => 'min-w-32 [overflow-wrap:anywhere]', 'hide_until' => 'md', 'render' => fn ($v) => (string) $v->nomeCliente],
+            ['label' => 'Ações', 'align' => 'right', 'nowrap' => true, 'render' => fn ($v) => $acao('Histórico de ' . veiculoPlacaExibicao($v->placa), 'history', 'veiculos/historico/' . (int) $v->id)],
         ],
     ],
     'os' => [

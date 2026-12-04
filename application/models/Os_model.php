@@ -44,6 +44,9 @@ class Os_model extends CI_Model
             . ' FROM servicos_os LEFT JOIN servicos ON servicos.idServicos = servicos_os.servicos_id WHERE servicos_os.os_id = os.idOs)';
 
         $this->db->select('os.idOs, os.dataInicial, os.dataFinal, os.descricaoProduto, os.status_id, os.faturado, os.desconto, os.valor_desconto, os.clientes_id, os.usuarios_id');
+        if (($filtros['veiculo'] ?? '') !== '') {
+            $this->db->select('os.km_entrada, os.defeito, os.laudoTecnico');
+        }
         $this->db->select(OS_STATUS_CAMPOS);
         $this->db->select('clientes.nomeCliente, usuarios.nome AS responsavel');
         $this->db->select($totalProdutos . ' AS totalProdutos', false);
@@ -90,6 +93,12 @@ class Os_model extends CI_Model
         $this->db->join('usuarios', 'usuarios.idUsuarios = os.usuarios_id', 'left');
         osStatusJuntar($this->db);
 
+        // Placa do veículo (Mecanica): a pesquisa também acha a OS pela placa.
+        $comVeiculo = $this->db->table_exists('veiculos');
+        if ($comVeiculo) {
+            $this->db->join('veiculos', 'veiculos.id = os.veiculos_id', 'left');
+        }
+
         $pesquisa = $filtros['pesquisa'] ?? '';
         if ($pesquisa !== '') {
             $this->db->group_start()
@@ -99,7 +108,16 @@ class Os_model extends CI_Model
             if (ctype_digit($pesquisa)) {
                 $this->db->or_where('os.idOs', (int) $pesquisa);
             }
+            $placa = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $pesquisa));
+            if ($comVeiculo && strlen($placa) >= 3) {
+                $this->db->or_like('veiculos.placa', $placa);
+            }
             $this->db->group_end();
+        }
+
+        // Histórico do veículo (Mecanica): só as OS dele.
+        if (($filtros['veiculo'] ?? '') !== '' && $comVeiculo) {
+            $this->db->where('os.veiculos_id', (int) $filtros['veiculo']);
         }
 
         if (($filtros['status'] ?? '') !== '') {
@@ -626,5 +644,37 @@ class Os_model extends CI_Model
             ->order_by('os_historico.idHistorico', 'desc')
             ->get()
             ->result();
+    }
+
+    /**
+     * Nomes dos serviços e produtos de cada OS, para o histórico do veículo
+     * (Mecanica): [idOs => ['servicos' => [...], 'produtos' => [...]]].
+     *
+     * @param  list<int>  $ids
+     */
+    public function itensDasOs(array $ids): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        $itens = array_fill_keys($ids, ['servicos' => [], 'produtos' => []]);
+        if ($ids === []) {
+            return $itens;
+        }
+
+        $servicos = $this->db->select('servicos_os.os_id, servicos.nome')
+            ->from('servicos_os')->join('servicos', 'servicos.idServicos = servicos_os.servicos_id', 'left')
+            ->where_in('servicos_os.os_id', $ids)->order_by('servicos_os.idServicos_os')->get()->result();
+        foreach ($servicos as $linha) {
+            $itens[(int) $linha->os_id]['servicos'][] = (string) $linha->nome;
+        }
+
+        $produtos = $this->db->select('produtos_os.os_id, produtos_os.quantidade, produtos.descricao')
+            ->from('produtos_os')->join('produtos', 'produtos.idProdutos = produtos_os.produtos_id', 'left')
+            ->where_in('produtos_os.os_id', $ids)->order_by('produtos_os.idProdutos_os')->get()->result();
+        foreach ($produtos as $linha) {
+            $qtd = (float) $linha->quantidade;
+            $itens[(int) $linha->os_id]['produtos'][] = ($qtd > 1 ? rtrim(rtrim(number_format($qtd, 2, ',', ''), '0'), ',') . 'x ' : '') . (string) $linha->descricao;
+        }
+
+        return $itens;
     }
 }

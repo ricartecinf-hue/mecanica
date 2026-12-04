@@ -182,6 +182,7 @@ $config['permissions_map'] = [
         'editar' => 'eCliente',
         'excluir' => 'dCliente',
         'doCliente' => ['aOs', 'eOs'],
+        'historico' => ['todas' => ['vCliente', 'vOs']],
     ],
 
     // O construtor exige cPermissao para todos os métodos.

@@ -1,11 +1,11 @@
 # STATUS
 
 ## 04/12/2026, branch master: etapa 4
-- **Etapa 4 (orçamento aprovado por link): pronta e commitada local, sem push.** Falta ok do Ricardo para backup + push + deploy.
+- **Etapa 4 (orçamento aprovado por link): em produção** (commit 7e5131da, deploy 04/12/2026; backup `db-20261204-1420-antes-etapa4.sql.gz`). Conferido: migration 20261206000000, tabela `os_aprovacao`, `os_status_aprovado`=4, login 200, `/install` 404, link inválido 404.
 - **O que entrou:** no resumo da OS, quadro "Aprovação do orçamento" com "Gerar link de aprovação" (link único de 15 dias, copiar e mandar no WhatsApp; o banco guarda só o hash). Página pública `orcamento/{token}` sem login: serviços, peças, total, laudo e itens do checklist em Atenção/Trocar, com Aprovar/Recusar e recado. Aprovar muda a OS (só em Orçamento ou Aberta) para o status de Configurações > Status da OS ("Status ao aprovar pelo link", padrão Aprovado) e grava no histórico "Cliente no link de aprovação". Link respondido, vencido, substituído ou de OS fechada não mostra a OS. Migration `20261206000000_create_os_aprovacao`. Corrigido também o autor repetido na linha do tempo ("Cliente, pela área do cliente pela área do cliente").
 - **Testado:** PHPUnit 1767 ok, PHPStan ok, php-cs-fixer ok, escape/inline-script ok, JS 206 ok. Cópia isolada com o banco de produção: gerar link, WhatsApp com o texto, página pública, aprovar com recado (status virou Aprovado, histórico, IP e valor no quadro), link respondido só agradece, token inválido 404, configuração com o select novo. Ambiente apagado.
 - **Não testado:** celular de verdade; Recusar pelo navegador (coberto pelo teste automático).
-- **Próximo:** ok para deploy da etapa 4; depois plano das mensagens automáticas por WhatsApp (Evolution do Zuni).
+- **Próximo:** plano das mensagens automáticas por WhatsApp (Evolution do Zuni) e esperar ok.
 
 ## 04/12/2026, branch master: etapa 5
 - **Etapa 2 em produção** (push 4b2f71c1 e deploy hoje; backup `db-20261204-1157-antes-etapa2.sql.gz`). Conferido: migrations ok, login 200, `/install` 404, rota do histórico respondendo.

@@ -1,5 +1,12 @@
 # STATUS
 
+## 04/12/2026, branch master: etapa 4
+- **Etapa 4 (orçamento aprovado por link): pronta e commitada local, sem push.** Falta ok do Ricardo para backup + push + deploy.
+- **O que entrou:** no resumo da OS, quadro "Aprovação do orçamento" com "Gerar link de aprovação" (link único de 15 dias, copiar e mandar no WhatsApp; o banco guarda só o hash). Página pública `orcamento/{token}` sem login: serviços, peças, total, laudo e itens do checklist em Atenção/Trocar, com Aprovar/Recusar e recado. Aprovar muda a OS (só em Orçamento ou Aberta) para o status de Configurações > Status da OS ("Status ao aprovar pelo link", padrão Aprovado) e grava no histórico "Cliente no link de aprovação". Link respondido, vencido, substituído ou de OS fechada não mostra a OS. Migration `20261206000000_create_os_aprovacao`. Corrigido também o autor repetido na linha do tempo ("Cliente, pela área do cliente pela área do cliente").
+- **Testado:** PHPUnit 1767 ok, PHPStan ok, php-cs-fixer ok, escape/inline-script ok, JS 206 ok. Cópia isolada com o banco de produção: gerar link, WhatsApp com o texto, página pública, aprovar com recado (status virou Aprovado, histórico, IP e valor no quadro), link respondido só agradece, token inválido 404, configuração com o select novo. Ambiente apagado.
+- **Não testado:** celular de verdade; Recusar pelo navegador (coberto pelo teste automático).
+- **Próximo:** ok para deploy da etapa 4; depois plano das mensagens automáticas por WhatsApp (Evolution do Zuni).
+
 ## 04/12/2026, branch master: etapa 5
 - **Etapa 2 em produção** (push 4b2f71c1 e deploy hoje; backup `db-20261204-1157-antes-etapa2.sql.gz`). Conferido: migrations ok, login 200, `/install` 404, rota do histórico respondendo.
 - **Etapa 5 (checklist de revisão) + abrir OS pela placa: em produção** (commit 73f4ed97, deploy 04/12/2026; backup `db-20261204-1305-antes-etapa5.sql.gz`). Conferido: migration 20261205000000 e tabela `os_checklist` no banco, login 200, `/install` 404, campo Placa na OS nova.
@@ -7,7 +14,7 @@
 - **Testado:** PHPUnit 1751 ok, PHPStan ok, php-cs-fixer ok, escape ok, JS 206 ok. Cópia isolada com o banco de produção: migration no MySQL, OS criada pela placa, checklist salvo (itens, observação, avarias, assinatura), "Assinar de novo", impressão com checklist e assinatura, tela em 390 px. Ambiente apagado.
 - **Não testado:** celular de verdade (toque e câmera); usuário sem permissão de editar OS pelo navegador (coberto pelo teste automático).
 - **Decisão:** consulta de placa em serviço pago externo está fora (Ricardo, 04/12/2026). Busca de placa nos carros já cadastrados continua.
-- **Próximo:** etapa 4 (orçamento aprovado por link): mandar plano e esperar ok.
+- **Próximo:** etapa 4 (feita, ver acima).
 
 ## 04/12/2026, branch master: etapa 2
 - **Etapa 2 (histórico por placa) pronta no código, commit local, sem push e sem deploy** (esperando ok do Ricardo).

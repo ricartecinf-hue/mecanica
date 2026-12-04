@@ -8,6 +8,7 @@
  * @var list<object>          $results       linhas de os_status com total_os
  * @var string                $inicial       id escolhido para uma OS nova
  * @var string                $faturar       id escolhido para o Faturar
+ * @var string                $aprovar       id escolhido para a aprovação pelo link (Mecanica)
  * @var array<string, string> $erros_regras
  * @var array<int, list<string>> $papeis     id => ["OS nova", "Faturar"]
  */
@@ -71,6 +72,15 @@ $colunas = [
                 'required' => true,
                 'help' => 'Para onde a OS vai no Faturar. Fora da etapa faturada, a OS ganha a marca "Faturada" ao lado do status.',
                 'error' => $erros_regras['os_status_faturar'] ?? null,
+            ]) ?>
+            <?= component('select', [
+                'name' => 'os_status_aprovado',
+                'label' => 'Status ao aprovar pelo link',
+                'options' => osStatusOpcoesDaRegra(OS_STATUS_APROVAR_RECUSADAS),
+                'selected' => $aprovar,
+                'required' => true,
+                'help' => 'Para onde a OS vai quando o cliente aprova o orçamento pelo link. Só muda OS em orçamento ou aberta.',
+                'error' => $erros_regras['os_status_aprovado'] ?? null,
             ]) ?>
         </div>
         <div>

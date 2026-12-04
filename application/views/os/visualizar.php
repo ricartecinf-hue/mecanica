@@ -106,6 +106,10 @@ $textos = [
     <?php if ($aba === 'resumo') { ?>
         <div data-os-parte="totais"><?php $this->load->view('os/partes/totais'); ?></div>
 
+        <?php if ($aprovacao_disponivel) { ?>
+            <div data-os-parte="aprovacao"><?php $this->load->view('os/partes/aprovacao'); ?></div>
+        <?php } ?>
+
         <div class="grid gap-4 lg:grid-cols-3">
             <section class="<?= e($caixa) ?>" aria-labelledby="secao-dados">
                 <h2 id="secao-dados" class="text-heading-sm text-text">Dados da OS</h2>

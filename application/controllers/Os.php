@@ -6,6 +6,9 @@ if (! defined('BASEPATH')) {
 
 class Os extends MY_Controller
 {
+    /** Link de aprovação recém-gerado (só nesta resposta: o banco guarda o hash). */
+    private ?string $aprovacaoLinkNovo = null;
+
     /**
      * Filtros da listagem, na query string (listagemFiltros()). status aceita
      * um grupo do painel (andamento, orcamento), o id de um status ou o nome
@@ -30,6 +33,7 @@ class Os extends MY_Controller
         $this->load->helper(['form', 'os', 'painel', 'veiculos']);
         $this->load->model('os_model');
         $this->load->model('veiculos_model');
+        $this->load->model('os_aprovacao_model');
         $this->data['menuOs'] = 'OS';
     }
 
@@ -402,6 +406,9 @@ class Os extends MY_Controller
             'historico' => $historico,
             'checklist' => $checklist,
             'checklist_itens' => checklistItens($checklist->itens ?? null),
+            'aprovacao_disponivel' => $this->os_aprovacao_model->disponivel(),
+            'aprovacao' => $this->os_aprovacao_model->atual($idOs),
+            'aprovacao_link' => $this->aprovacaoLinkNovo,
             'status_ao_faturar' => osStatusPorId(osStatusFaturarId($configuracao['os_status_faturar'] ?? null))->nome ?? '',
             'historico_disponivel' => $this->os_model->historicoDisponivel(),
             'cobranca' => $cobrancas[0] ?? null,
@@ -774,8 +781,10 @@ class Os extends MY_Controller
         $this->os_model->delete('produtos_os', 'os_id', $id);
         $this->os_model->delete('anexos', 'os_id', $id);
         $this->os_model->delete('anotacoes_os', 'os_id', $id);
-        if ($this->db->table_exists('os_checklist')) {
-            $this->os_model->delete('os_checklist', 'os_id', $id);
+        foreach (['os_checklist', 'os_aprovacao'] as $tabela) {
+            if ($this->db->table_exists($tabela)) {
+                $this->os_model->delete($tabela, 'os_id', $id);
+            }
         }
         if ($this->os_model->historicoDisponivel()) {
             $this->os_model->delete('os_historico', 'os_id', $id);
@@ -1093,6 +1102,7 @@ class Os extends MY_Controller
             'anexo' => ['abas', 'anexos'],
             'anotacao' => ['abas', 'anotacoes'],
             'checklist' => ['abas', 'checklist'],
+            'aprovacao' => ['aprovacao'],
             'desconto' => ['totais', 'desconto', 'pix'],
             default => throw new InvalidArgumentException("Tipo de trecho desconhecido: {$tipo}"),
         };
@@ -1494,6 +1504,48 @@ class Os extends MY_Controller
 
         log_info('Salvou o checklist de revisão de uma OS. ID (OS): ' . $idOs);
         $this->responderTrechos($idOs, 'checklist', 'Checklist salvo.');
+    }
+
+    /**
+     * Gera o link de aprovação do orçamento (Mecanica, etapa 4). O link
+     * pendente anterior deixa de valer. O link inteiro só volta nesta
+     * resposta: o banco guarda o hash do token.
+     */
+    public function gerarAprovacao()
+    {
+        if (! $this->permission->checkPermission($this->session->userdata('permissao'), 'eOs')) {
+            $this->responderJson(403, ['result' => false, 'message' => 'Você não tem permissão para editar O.S.']);
+
+            return;
+        }
+
+        $os = $this->osParaAlterar();
+        if (! $os) {
+            return;
+        }
+
+        $idOs = (int) $os->idOs;
+        if (! $this->os_aprovacao_model->disponivel()) {
+            $this->responderJson(500, ['result' => false, 'message' => 'Atualize o banco (Configurações) para usar o link de aprovação.']);
+
+            return;
+        }
+        if ($this->os_model->totais($os)['total'] <= 0) {
+            $this->responderJson(422, ['result' => false, 'message' => 'Adicione serviços ou peças antes de mandar o orçamento.']);
+
+            return;
+        }
+
+        $token = aprovacaoNovoToken();
+        if ($this->os_aprovacao_model->criar($idOs, (string) aprovacaoHash($token), $this->usuarioLogado()) === null) {
+            $this->responderJson(500, ['result' => false, 'message' => 'Não foi possível criar o link. Tente de novo.']);
+
+            return;
+        }
+
+        $this->aprovacaoLinkNovo = site_url('orcamento/' . $token);
+        log_info('Gerou link de aprovação do orçamento. ID (OS): ' . $idOs);
+        $this->responderTrechos($idOs, 'aprovacao', 'Link criado. Mande para o cliente.');
     }
 
     public function adicionarAnotacao()

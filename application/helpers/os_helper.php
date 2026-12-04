@@ -7,6 +7,7 @@
 // Veículo e km de entrada da OS (Mecanica) usam as regras do cadastro de veículos.
 require_once __DIR__ . '/veiculos_helper.php';
 require_once __DIR__ . '/checklist_helper.php';
+require_once __DIR__ . '/aprovacao_helper.php';
 
 if (! function_exists('osTextoCurto')) {
     /**

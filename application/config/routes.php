@@ -52,3 +52,6 @@ if (filter_var($_ENV['API_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
 
 /* End of file routes.php */
 /* Location: ./application/config/routes.php */
+
+// Link de aprovação do orçamento mandado ao cliente (Mecanica).
+$route['orcamento/([a-f0-9]{64})'] = 'aprovacao/ver/$1';

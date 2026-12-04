@@ -513,6 +513,10 @@ final class OsTelaTest extends MaposTestCase
                 'assinado_em' => '2026-10-02 10:00:00',
             ],
             'checklist_itens' => checklistItens(json_encode(['oleo_motor' => ['estado' => 'trocar', 'obs' => 'Vencido ' . $xss]])),
+            'aprovacao_disponivel' => true,
+            'aprovacao' => (object) ['situacao' => 'aprovou', 'criado_em' => '2026-10-01 09:00:00', 'expira_em' => '2099-01-01 00:00:00', 'respondido_em' => '2026-10-02 08:00:00',
+                'ip' => '10.0.0.1', 'observacao' => 'Pode fazer ' . $xss, 'total' => '315.00'],
+            'aprovacao_link' => null,
             'status_ao_faturar' => 'Faturado',
             'cobranca' => null,
             'whatsapp' => $editavel ? ['telefone' => '5511999998888', 'texto' => "Olá Ana\nOS 9"] : null,
@@ -621,7 +625,7 @@ final class OsTelaTest extends MaposTestCase
     public function testTrechosDosEndpointsRenderizamSozinhos(): void
     {
         $dados = ['aba' => 'produtos'] + $this->dadosDaTela(true);
-        foreach (['abas', 'totais', 'desconto', 'pix', 'produtos', 'servicos', 'anexos', 'anotacoes', 'historico', 'checklist'] as $parte) {
+        foreach (['abas', 'totais', 'desconto', 'pix', 'produtos', 'servicos', 'anexos', 'anotacoes', 'historico', 'checklist', 'aprovacao'] as $parte) {
             $this->assertNotSame('', trim($this->renderizar('os/partes/' . $parte, $dados)), $parte);
         }
 

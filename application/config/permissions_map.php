@@ -161,6 +161,7 @@ $config['permissions_map'] = [
         'adicionarAnotacao' => 'eOs',
         'excluirAnotacao' => 'eOs',
         'checklist' => 'eOs',
+        'gerarAprovacao' => 'eOs',
         'excluir' => 'dOs',
         'autoCompleteProduto' => ['aOs', 'eOs'],
         'autoCompleteTermoGarantia' => ['aOs', 'eOs'],

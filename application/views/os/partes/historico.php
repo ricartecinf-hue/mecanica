@@ -54,10 +54,11 @@ $timelineAnel = [
         $pill = osStatusPill($mudanca->status_novo, $mudanca->status_novo_cor ?? null);
         $variante = $pill['variant'] ?? 'neutral';
         $atual = $i === 0;
-        $autor = $mudanca->autor ?? ($mudanca->usuarios_id === null ? 'Cliente, pela área do cliente' : 'Usuário removido');
-        $quando = date('d/m/Y \à\s H:i', strtotime((string) $mudanca->data_hora));
         // De onde veio a mudança (os_historico.origem): "ao faturar", "pelo aplicativo"...
         $origem = OS_HISTORICO_ORIGENS[$mudanca->origem ?? 'painel'] ?? null;
+        // Sem usuário foi o cliente; a origem diz por onde (área do cliente, link de aprovação).
+        $autor = $mudanca->autor ?? ($mudanca->usuarios_id === null ? ($origem !== null ? 'Cliente' : 'Cliente, pela área do cliente') : 'Usuário removido');
+        $quando = date('d/m/Y \à\s H:i', strtotime((string) $mudanca->data_hora));
         ?>
         <li class="relative">
             <span class="absolute top-1 <?= e($atual ? '-left-[2.05rem] size-4 ' . ($timelineAnel[$variante] ?? '') : '-left-[1.9rem] size-3') ?> rounded-full border-2 border-surface <?= e($timelineDot[$variante] ?? 'bg-neutral-ink') ?>" aria-hidden="true"></span>

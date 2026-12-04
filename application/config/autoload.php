@@ -58,8 +58,9 @@ $autoload['packages'] = [];
 // Requisições sem estado não abrem sessão nem gravam cookie: a API v2 e a
 // documentação dela, e o manifest, o service worker e a página offline do
 // aplicativo instalável (controller Pwa), que o navegador busca sem cookie
-// (sem sessão, nenhuma linha nova em ci_sessions a cada busca).
-$requisicaoSemSessao = isset($GLOBALS['RTR']) && in_array(strtolower((string) $GLOBALS['RTR']->class), ['api_v2', 'api_docs', 'pwa'], true);
+// (sem sessão, nenhuma linha nova em ci_sessions a cada busca). Também a
+// página pública de aprovação do orçamento (controller Aprovacao, Mecanica).
+$requisicaoSemSessao = isset($GLOBALS['RTR']) && in_array(strtolower((string) $GLOBALS['RTR']->class), ['api_v2', 'api_docs', 'pwa', 'aprovacao'], true);
 $autoload['libraries'] = $requisicaoSemSessao ? ['database', 'permission'] : ['database', 'session', 'permission'];
 
 /*

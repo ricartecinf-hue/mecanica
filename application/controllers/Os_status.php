@@ -43,6 +43,7 @@ class Os_status extends MY_Controller
         $this->data['results'] = $status;
         $this->data['inicial'] = (string) ($regras['os_status_inicial'] ?? $inicial);
         $this->data['faturar'] = (string) ($regras['os_status_faturar'] ?? $faturar);
+        $this->data['aprovar'] = (string) ($regras['os_status_aprovado'] ?? $this->aprovadoId());
         $this->data['erros_regras'] = $errosRegras;
         $papeis = [];
         $papeis[$inicial][] = 'OS nova';
@@ -230,17 +231,32 @@ class Os_status extends MY_Controller
             'os_status_faturar' => (string) $this->input->post('os_status_faturar'),
         ];
         $erros = $this->validarFormulario('os_status_regras') + osStatusValidarRegras($valores['os_status_inicial'], $valores['os_status_faturar']);
+
+        // Status da aprovação pelo link (Mecanica): só muda quando vem no POST.
+        $salvar = ['os_status_inicial' => (int) $valores['os_status_inicial'], 'os_status_faturar' => (int) $valores['os_status_faturar']];
+        $antes = ['os_status_inicial' => $this->inicialId(), 'os_status_faturar' => $this->faturarId()];
+        $rotulos = ['os_status_inicial' => 'de uma OS nova', 'os_status_faturar' => 'do Faturar'];
+        $aprovado = $this->input->post('os_status_aprovado');
+        if ($aprovado !== null) {
+            $valores['os_status_aprovado'] = (string) $aprovado;
+            $s = osStatusPorId($aprovado);
+            if ($s === null || ! $s->ativo || in_array($s->etapa, OS_STATUS_APROVAR_RECUSADAS, true)) {
+                $erros['os_status_aprovado'] = 'Escolha um status ativo, fora das etapas orçamento, faturada e cancelada.';
+            }
+            $salvar['os_status_aprovado'] = (int) $aprovado;
+            $antes['os_status_aprovado'] = $this->aprovadoId();
+            $rotulos['os_status_aprovado'] = 'da aprovação pelo link';
+        }
+
         if ($erros !== []) {
             return $this->gerenciar($erros, $valores);
         }
 
-        $antes = ['os_status_inicial' => $this->inicialId(), 'os_status_faturar' => $this->faturarId()];
         $this->load->model('mapos_model');
-        if (! $this->mapos_model->saveConfiguracao(['os_status_inicial' => (int) $valores['os_status_inicial'], 'os_status_faturar' => (int) $valores['os_status_faturar']])) {
+        if (! $this->mapos_model->saveConfiguracao($salvar)) {
             return $this->gerenciar(['_geral' => 'Não foi possível salvar. Tente de novo.'], $valores);
         }
 
-        $rotulos = ['os_status_inicial' => 'de uma OS nova', 'os_status_faturar' => 'do Faturar'];
         foreach ($rotulos as $chave => $rotulo) {
             if ($antes[$chave] !== (int) $valores[$chave]) {
                 $this->registrarTroca(
@@ -283,6 +299,11 @@ class Os_status extends MY_Controller
     private function faturarId(): int
     {
         return osStatusFaturarId($this->data['configuration']['os_status_faturar'] ?? null);
+    }
+
+    private function aprovadoId(): int
+    {
+        return osStatusAprovarId($this->data['configuration']['os_status_aprovado'] ?? null);
     }
 
     /**

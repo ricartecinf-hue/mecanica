@@ -278,7 +278,7 @@ export default function iniciar(raiz, { post = postPadrao, doc = document, naveg
         }
     });
 
-    // Copiar o PIX copia e cola.
+    // Copiar o PIX copia e cola (e o link de aprovação, com data-copiar-mensagem).
     doc.addEventListener('click', async (evento) => {
         const botao = evento.target.closest?.('[data-copiar]');
         if (!botao) {
@@ -292,10 +292,10 @@ export default function iniciar(raiz, { post = postPadrao, doc = document, naveg
 
         try {
             await navigator.clipboard.writeText(campo.value);
-            mostrarToast({ mensagem: 'Código PIX copiado.', variante: 'success' }, doc);
+            mostrarToast({ mensagem: botao.dataset.copiarMensagem || 'Código PIX copiado.', variante: 'success' }, doc);
         } catch {
             campo.select();
-            mostrarToast({ mensagem: 'Não foi possível copiar sozinho: o código ficou selecionado, use Ctrl+C.', variante: 'warning' }, doc);
+            mostrarToast({ mensagem: 'Não foi possível copiar sozinho: o texto ficou selecionado, use Ctrl+C.', variante: 'warning' }, doc);
         }
     });
 

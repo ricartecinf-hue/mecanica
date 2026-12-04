@@ -53,6 +53,11 @@ if (! defined('OS_STATUS_FATURAR_RECUSADAS')) {
     define('OS_STATUS_FATURAR_RECUSADAS', ['orcamento', 'cancelada']);
 }
 
+if (! defined('OS_STATUS_APROVAR_RECUSADAS')) {
+    /** Etapas que não servem para o status da aprovação pelo link (Mecanica). */
+    define('OS_STATUS_APROVAR_RECUSADAS', ['orcamento', 'faturada', 'cancelada']);
+}
+
 if (! defined('OS_HISTORICO_ORIGENS')) {
     /** De onde veio cada mudança de status (os_historico.origem) e como a linha do tempo mostra. */
     define('OS_HISTORICO_ORIGENS', [
@@ -61,6 +66,7 @@ if (! defined('OS_HISTORICO_ORIGENS')) {
         'cliente' => 'pela área do cliente',
         'faturamento' => 'ao faturar',
         'fatura_excluida' => 'ao excluir a fatura',
+        'link' => 'no link de aprovação',
     ]);
 }
 
@@ -405,6 +411,24 @@ if (! function_exists('osStatusFaturarId')) {
                     return $s->id;
                 }
             }
+        }
+
+        return osStatusInicialId();
+    }
+}
+
+if (! function_exists('osStatusAprovarId')) {
+    /**
+     * Status aplicado quando o cliente aprova o orçamento pelo link
+     * (Mecanica): a configuração os_status_aprovado (id), se for um status
+     * ativo fora das etapas orçamento, faturada e cancelada; senão o status
+     * de uma OS nova.
+     */
+    function osStatusAprovarId($configurado = null): int
+    {
+        $s = osStatusPorId($configurado);
+        if ($s !== null && $s->ativo && ! in_array($s->etapa, OS_STATUS_APROVAR_RECUSADAS, true)) {
+            return $s->id;
         }
 
         return osStatusInicialId();

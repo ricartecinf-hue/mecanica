@@ -80,7 +80,10 @@ if (! function_exists('icon')) {
             'aria-hidden' => $label !== '' ? null : 'true',
         ]);
 
-        $href = htmlspecialchars(base_url(ICONE_SPRITE) . '#' . $nome, ENT_QUOTES, 'UTF-8');
+        // Com a versão dos assets (Mecanica): sem ela o navegador seguia com o
+        // sprite antigo, sem os ícones novos, depois de um deploy.
+        $versao = function_exists('assetsVersao') ? assetsVersao() : '';
+        $href = htmlspecialchars(base_url(ICONE_SPRITE) . ($versao !== '' ? '?v=' . rawurlencode($versao) : '') . '#' . $nome, ENT_QUOTES, 'UTF-8');
 
         return new HtmlSeguro('<svg' . $atributos . '><use href="' . $href . '"></use></svg>');
     }

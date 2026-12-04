@@ -6,11 +6,12 @@
 //
 // O nome precisa estar em assets/src/icones.json: o sprite só tem os ícones
 // listados ali. A URL do sprite sai da posição deste arquivo
-// (assets/js/lib → assets/vendor/lucide), sem depender do base_url.
+// (assets/js/lib → assets/vendor/lucide), sem depender do base_url, com a
+// mesma versão (?v=) deste arquivo para o navegador não usar um sprite antigo.
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-export const URL_SPRITE = new URL('../../vendor/lucide/sprite.svg', import.meta.url).href;
+export const URL_SPRITE = new URL(`../../vendor/lucide/sprite.svg${new URL(import.meta.url).search}`, import.meta.url).href;
 
 export function criarIcone(nome, classe = '', doc = document) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(nome)) {

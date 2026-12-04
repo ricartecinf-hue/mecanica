@@ -1,6 +1,7 @@
 # STATUS
 
 ## 04/12/2026, branch master
-- **Objetivo:** etapa 0 do plano (fork, deploy pelo GitHub, volume de dados separado, marca Mecanica). Pronto quando o serviço `mecanica` subir pelo Dockerfile do fork, com login, dados e anexos preservados.
-- **Feito:** fork criado; marca aplicada no código; `Dockerfile`, `.dockerignore`, `docker/easypanel/` (entrypoint e cron); imagem testada no servidor com cópia do banco (migrations ok, login 200, links do volume ok, cron ok). Detalhes de acesso em LOCAL.md.
-- **Próximo:** trocar a fonte do serviço no Easypanel para o GitHub, trocar o volume `html` por `dados` em `/var/mapos-data`, copiar o `.env` (com `STORAGE_PATH=/var/mapos-data/storage`) e conferir. Depois, etapa 1 (veículos).
+- **Etapa 0 concluída:** fork no ar. Serviço `mecanica` construído pelo `Dockerfile` do GitHub (fonte Git, ramo master), volume `dados` em `/var/mapos-data` com o `.env` (`STORAGE_PATH=/var/mapos-data/storage`). Volume antigo `html` desmontado.
+- **Testado:** imagem em cópia isolada com o banco de produção (migrations, login, links, cron) e depois em produção: login 200, painel logado abre, `/install` 404, cron rodando, migrations no start.
+- **Não testado:** upload de anexo e logo no volume novo (nenhum cadastrado ainda).
+- **Próximo:** etapa 1, veículos (placa, marca, modelo, ano, cor, km) ligados ao cliente e à OS, com km de entrada. Esperar ok do Ricardo para começar.

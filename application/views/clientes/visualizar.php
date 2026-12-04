@@ -5,14 +5,18 @@
  * - Cabeçalho com o nome, o tipo (pill-status) e o documento; "Editar
  *   cliente" é a ação principal, na topbar; "Excluir" fica no cabeçalho, em
  *   ghost, e confirma num modal-confirm.
- * - Abas por link (?aba=dados|os|vendas), com o total de cada lista: só a
- *   aba aberta consulta as OS ou as vendas.
+ * - Abas por link (?aba=dados|veiculos|os|vendas), com o total de cada
+ *   lista: só a aba aberta consulta os veículos, as OS ou as vendas.
+ * - Veículos (Mecanica): lista sem paginação, com editar e excluir (modal
+ *   único preenchido por data-valor-*); "Novo veículo" em outline.
  * - OS e vendas, das mais recentes às mais antigas, em data-table paginada
  *   (?inicio=), com status em pill-status e as ações conforme as permissões
  *   de OS e de vendas.
  *
  * @var object $cliente
- * @var string $aba          dados | os | vendas
+ * @var string $aba          dados | veiculos | os | vendas
+ * @var int    $total_veiculos
+ * @var list<object> $veiculos
  * @var int    $total_os
  * @var int    $total_vendas
  * @var list<object> $os
@@ -74,6 +78,7 @@ $secoes = [
         'label' => 'Seções do cliente',
         'items' => [
             ['label' => 'Dados', 'url' => $url('dados'), 'active' => $aba === 'dados', 'icon' => 'user'],
+            ['label' => 'Veículos', 'url' => $url('veiculos'), 'active' => $aba === 'veiculos', 'icon' => 'car', 'count' => $total_veiculos],
             ['label' => 'Ordens de serviço', 'short' => 'OS', 'url' => $url('os'), 'active' => $aba === 'os', 'icon' => 'file-text', 'count' => $total_os],
             ['label' => 'Vendas', 'url' => $url('vendas'), 'active' => $aba === 'vendas', 'icon' => 'shopping-cart', 'count' => $total_vendas],
         ],
@@ -99,6 +104,39 @@ $secoes = [
                 </section>
             <?php } ?>
         </div>
+    <?php } elseif ($aba === 'veiculos') { ?>
+        <?php if ($pode['adicionar_veiculo']) { ?>
+            <div class="flex justify-end">
+                <?= component('button', ['label' => 'Novo veículo', 'icon' => 'plus', 'variant' => 'outline', 'href' => site_url('veiculos/adicionar/' . $id)]) ?>
+            </div>
+        <?php } ?>
+        <?= component('data-table', [
+            'caption' => 'Veículos do cliente',
+            'rows' => $veiculos,
+            'empty' => component('empty-state', ['title' => 'Nenhum veículo', 'message' => 'Cadastre os veículos do cliente para escolher na OS.', 'icon' => 'car', 'class' => 'border-0']),
+            'columns' => [
+                ['label' => 'Placa', 'nowrap' => true, 'render' => fn ($v) => veiculoPlacaExibicao($v->placa)],
+                ['label' => 'Veículo', 'class' => 'min-w-48', 'render' => fn ($v) => veiculoDescricao($v) ?: '—'],
+                ['label' => 'Combustível', 'nowrap' => true, 'hide_until' => 'md', 'render' => fn ($v) => $v->combustivel ?: '—'],
+                ['label' => 'Km', 'align' => 'right', 'nowrap' => true, 'render' => fn ($v) => veiculoKmExibicao($v->km) ?: '—'],
+                ['label' => 'Ações', 'align' => 'right', 'nowrap' => true, 'render' => function ($v) use ($pode) {
+                    $acoes = [];
+                    $placa = veiculoPlacaExibicao($v->placa);
+                    if ($pode['editar']) {
+                        $acoes[] = component('button', ['label' => 'Editar veículo ' . $placa, 'icon' => 'pencil', 'icon_only' => true, 'variant' => 'ghost', 'size' => 'sm', 'href' => site_url('veiculos/editar/' . $v->id)]);
+                    }
+                    if ($pode['excluir']) {
+                        $acoes[] = component('button', ['label' => 'Excluir veículo ' . $placa, 'icon' => 'trash-2', 'icon_only' => true, 'variant' => 'ghost', 'size' => 'sm', 'class' => 'hover:text-danger-ink', 'attrs' => [
+                            'data-modal-abrir' => 'excluir-veiculo',
+                            'data-valor-id' => (string) $v->id,
+                            'data-valor-nome' => $placa,
+                        ]]);
+                    }
+
+                    return $acoes;
+                }],
+            ],
+        ]) ?>
     <?php } elseif ($aba === 'os') { ?>
         <?= component('data-table', [
             'caption' => 'Ordens de serviço do cliente',
@@ -169,4 +207,21 @@ $secoes = [
         'confirm_label' => 'Excluir',
         'confirm_attrs' => ['form' => 'form-excluir-cliente'],
     ]) ?>
+    <?php if ($aba === 'veiculos') { ?>
+        <form id="form-excluir-veiculo" method="post" action="<?= e(site_url('veiculos/excluir')) ?>" hidden>
+            <input type="hidden" name="<?= e($this->security->get_csrf_token_name()) ?>" value="<?= e($this->security->get_csrf_hash()) ?>">
+            <input type="hidden" name="id" value="" data-modal-de="excluir-veiculo" data-modal-valor="id">
+        </form>
+        <?= component('modal-confirm', [
+            'id' => 'excluir-veiculo',
+            'title' => 'Excluir veículo?',
+            'message' => [
+                'O veículo ',
+                new HtmlSeguro('<strong class="font-semibold text-text" data-modal-valor="nome"></strong>'),
+                ' será removido do cadastro do cliente. Veículo com ordem de serviço não pode ser excluído.',
+            ],
+            'confirm_label' => 'Excluir',
+            'confirm_attrs' => ['form' => 'form-excluir-veiculo'],
+        ]) ?>
+    <?php } ?>
 <?php } ?>

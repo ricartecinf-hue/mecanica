@@ -27,8 +27,9 @@ class Os extends MY_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->helper(['form', 'os', 'painel']);
+        $this->load->helper(['form', 'os', 'painel', 'veiculos']);
         $this->load->model('os_model');
+        $this->load->model('veiculos_model');
         $this->data['menuOs'] = 'OS';
     }
 
@@ -171,12 +172,20 @@ class Os extends MY_Controller
                 if ($dados['garantias_id'] !== null && ! $this->os_model->existe('garantias', 'idGarantias', $dados['garantias_id'])) {
                     $erros['termoGarantia'] = 'Escolha um termo da lista ou deixe o campo em branco.';
                 }
+                // O veículo tem de ser do cliente da OS (o id vem do POST).
+                if ($dados['veiculos_id'] !== null && ! $this->veiculos_model->doCliente($dados['veiculos_id'], $dados['clientes_id'])) {
+                    $erros['veiculos_id'] = 'Escolha um veículo deste cliente.';
+                }
             }
 
             if ($erros === []) {
                 $idOs = $os === null ? $this->criarOs($dados) : $this->salvarOs($os, $dados);
 
                 if ($idOs !== null) {
+                    if ($dados['veiculos_id'] !== null && $dados['km_entrada'] !== null) {
+                        $this->veiculos_model->atualizarKm($dados['veiculos_id'], $dados['km_entrada']);
+                    }
+
                     $this->notificarOs($idOs, $os === null ? 'Ordem de Serviço - Criada' : 'Ordem de Serviço - Editada');
 
                     if ($os === null) {
@@ -208,10 +217,14 @@ class Os extends MY_Controller
             ]
         );
         $this->data['erros'] = $erros;
+        // Veículos do cliente já escolhido (ao editar ou quando a tela volta com erro).
+        $idCliente = (int) $this->data['valores']['clientes_id'];
+        $this->data['veiculos'] = $idCliente > 0 ? array_map('veiculoItemDeLista', $this->veiculos_model->listarDoCliente($idCliente)) : [];
         // Campos com formatação do editor antigo (Trumbowyg), que sai ao salvar.
         $this->data['formatados'] = $os === null ? [] : array_values(array_filter(OS_CAMPOS_TEXTO, static fn ($campo) => osTemFormatacao($os->{$campo} ?? null)));
         $this->data['pode'] = [
             'cadastrar_cliente' => $this->permite('aCliente'),
+            'cadastrar_veiculo' => $this->permite('aCliente'),
             'ver_os' => $os !== null,
         ];
         $this->data['view'] = 'os/formulario';

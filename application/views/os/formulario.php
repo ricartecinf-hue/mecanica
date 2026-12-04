@@ -18,6 +18,7 @@
  * @var array<string, string>   $valores    osValoresDoFormulario()
  * @var array<string, string>   $erros      Por campo; _geral para falha ao salvar
  * @var list<string>            $formatados Campos de texto com formatação do editor antigo
+ * @var list<array{id: string, rotulo: string, km: string}> $veiculos Do cliente escolhido (veiculoItemDeLista())
  * @var array<string, bool>     $pode
  */
 $editando = $os !== null;
@@ -120,6 +121,34 @@ $statusOpcoes = osStatusOpcoes($editando ? $os->status_id : null);
             </div>
         </section>
 
+        <section class="<?= e($caixa) ?>" aria-labelledby="secao-veiculo" data-os-veiculo data-veiculos-url="<?= e(site_url('veiculos/doCliente')) ?>" data-cliente-alvo="<?= e(componenteId('clientes_id')) ?>">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="secao-veiculo" class="text-heading-sm text-text">Veículo</h2>
+                <?php if ($pode['cadastrar_veiculo']) { ?>
+                    <?= component('button', ['label' => 'Cadastrar veículo', 'icon' => 'plus', 'variant' => 'outline', 'size' => 'sm', 'disabled' => $valores['clientes_id'] === '', 'attrs' => ['data-modal-abrir' => 'veiculo-rapido', 'data-veiculo-novo' => true]]) ?>
+                <?php } ?>
+            </div>
+            <div class="<?= e($grade) ?>">
+                <?= component('select', [
+                    'name' => 'veiculos_id',
+                    'label' => 'Veículo do cliente',
+                    'placeholder' => 'Sem veículo',
+                    'options' => array_map(static fn (array $v) => ['value' => $v['id'], 'label' => $v['rotulo']], $veiculos),
+                    'selected' => $valores['veiculos_id'] !== '' ? $valores['veiculos_id'] : null,
+                    'error' => $errosDeCampo['veiculos_id'] ?? null,
+                    'help' => 'A lista muda com o cliente escolhido.',
+                ]) ?>
+                <?= component('input', [
+                    'name' => 'km_entrada',
+                    'label' => 'Km de entrada',
+                    'value' => $valores['km_entrada'] !== '' ? $valores['km_entrada'] : null,
+                    'error' => $errosDeCampo['km_entrada'] ?? null,
+                    'help' => 'Quilometragem no painel ao chegar na oficina.',
+                    'attrs' => ['maxlength' => 10, 'inputmode' => 'numeric', 'autocomplete' => 'off'],
+                ]) ?>
+            </div>
+        </section>
+
         <section class="<?= e($caixa) ?>" aria-labelledby="secao-situacao">
             <h2 id="secao-situacao" class="text-heading-sm text-text">Situação e prazos</h2>
             <div class="<?= e($grade) ?>">
@@ -191,5 +220,8 @@ $statusOpcoes = osStatusOpcoes($editando ? $os->status_id : null);
 
     <?php if ($pode['cadastrar_cliente']) { ?>
         <?php $this->load->view('clientes/partes/cadastro-rapido') ?>
+    <?php } ?>
+    <?php if ($pode['cadastrar_veiculo']) { ?>
+        <?php $this->load->view('veiculos/partes/cadastro-rapido') ?>
     <?php } ?>
 </div>

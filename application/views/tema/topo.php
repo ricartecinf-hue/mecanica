@@ -32,10 +32,10 @@ include APPPATH . 'views/tema/pwa.php';
 ?>
   <script src="<?= e(assetUrl('assets/js/tema.js')) ?>"></script>
   <?php foreach ($layout['assets']['css'] as $arquivo) { ?>
-  <link rel="stylesheet" href="<?= e(layoutUrlAsset($arquivo, base_url(), (string) config_item('app_version'))) ?>">
+  <link rel="stylesheet" href="<?= e(layoutUrlAsset($arquivo, base_url(), assetsVersao())) ?>">
   <?php } ?>
   <?php foreach ($layout['assets']['modulos'] as $arquivo) { ?>
-  <script type="module" src="<?= e(layoutUrlAsset($arquivo, base_url(), (string) config_item('app_version'))) ?>"></script>
+  <script type="module" src="<?= e(layoutUrlAsset($arquivo, base_url(), assetsVersao())) ?>"></script>
   <?php } ?>
 </head>
 

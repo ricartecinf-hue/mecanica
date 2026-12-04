@@ -19,7 +19,7 @@ if (! pwaContextoValido($pwaContexto ?? null)) {
 }
 
 $pwaCoresDoTema = pwaCores(FCPATH);
-$pwaUrlSw = site_url('pwa/sw') . '?v=' . rawurlencode((string) config_item('app_version'));
+$pwaUrlSw = site_url('pwa/sw') . '?v=' . rawurlencode(assetsVersao());
 ?>
 <link rel="manifest" href="<?= e(site_url('pwa/manifest/' . $pwaContexto)) ?>" <?= js_module('pwa/registrar') ?> data-sw="<?= e($pwaUrlSw) ?>" data-escopo="<?= e(pwaEscopo(base_url())) ?>">
 <?php if (isset($pwaCoresDoTema['theme_color'])) { ?>

@@ -94,6 +94,18 @@ $totalProdutos = 0;
                     </div>
                 </div>
 
+                <?php if (veiculoDaOs($result)) : ?>
+                    <div class="doc-subtitulo">VEÍCULO</div>
+                    <div class="doc-dados">
+                        <div>
+                            <span><b><?= e(veiculoPlacaExibicao($result->veiculo_placa)) ?></b> <?= e(veiculoDescricao(veiculoDaOs($result))) ?></span>
+                        </div>
+                        <div class="text-right">
+                            <span><?= e($result->km_entrada !== null ? 'Km de entrada: ' . veiculoKmExibicao($result->km_entrada) : '') ?></span>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
                 <?php if ($result->descricaoProduto) : ?>
                     <div class="doc-subtitulo">DESCRIÇÃO</div>
                     <div class="doc-dados">
@@ -348,6 +360,18 @@ $totalProdutos = 0; ?>
                             <span>CEP: <?= e($result->cep) ?></span><br />
                         </div>
                     </div>
+
+                    <?php if (veiculoDaOs($result)) : ?>
+                        <div class="doc-subtitulo">VEÍCULO</div>
+                        <div class="doc-dados">
+                            <div>
+                                <span><b><?= e(veiculoPlacaExibicao($result->veiculo_placa)) ?></b> <?= e(veiculoDescricao(veiculoDaOs($result))) ?></span>
+                            </div>
+                            <div class="text-right">
+                                <span><?= e($result->km_entrada !== null ? 'Km de entrada: ' . veiculoKmExibicao($result->km_entrada) : '') ?></span>
+                            </div>
+                        </div>
+                    <?php endif; ?>
 
                     <?php if ($result->descricaoProduto) : ?>
                         <div class="doc-subtitulo">DESCRIÇÃO</div>

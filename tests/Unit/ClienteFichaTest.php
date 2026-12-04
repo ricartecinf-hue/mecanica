@@ -101,6 +101,6 @@ final class ClienteFichaTest extends MaposTestCase
         $this->assertNotEmpty($trecho);
         $this->assertStringContainsString("'ver_venda' => \$this->permite('vVenda')", $trecho[0]);
         $this->assertStringContainsString("'editar_venda' => \$this->permite('eVenda')", $trecho[0]);
-        $this->assertStringContainsString("['aba' => ['dados', 'os', 'vendas']]", $trecho[0]);
+        $this->assertStringContainsString("['aba' => ['dados', 'veiculos', 'os', 'vendas']]", $trecho[0]);
     }
 }

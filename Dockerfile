@@ -23,7 +23,10 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
 
 COPY . .
+# assets/build.txt: marca do build na URL dos assets (assetsVersao()), para o
+# navegador baixar o JS e o CSS novos a cada deploy.
 RUN composer dump-autoload --no-dev --optimize \
+ && find assets/js assets/dist -type f -print0 | sort -z | xargs -0 md5sum | md5sum | cut -c1-12 > assets/build.txt \
  && rm -rf install docker tests .git \
  && chown -R www-data:www-data /var/www/html
 

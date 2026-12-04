@@ -211,8 +211,8 @@ class Clientes extends MY_Controller
     }
 
     /**
-     * Ficha do cliente (#2841): dados, ordens de serviço e vendas em abas por
-     * link (?aba=dados|os|vendas), sem JavaScript.
+     * Ficha do cliente (#2841): dados, veículos, ordens de serviço e vendas em
+     * abas por link (?aba=dados|veiculos|os|vendas), sem JavaScript.
      */
     public function visualizar()
     {
@@ -228,23 +228,28 @@ class Clientes extends MY_Controller
         }
 
         $id = (int) $cliente->idClientes;
-        $aba = listagemFiltros(['aba' => ['dados', 'os', 'vendas']], $this->input->get())['aba'] ?? 'dados';
+        $aba = listagemFiltros(['aba' => ['dados', 'veiculos', 'os', 'vendas']], $this->input->get())['aba'] ?? 'dados';
+        $this->load->model('veiculos_model');
+        $this->load->helper('veiculos');
 
         $this->data['cliente'] = $cliente;
         $this->data['aba'] = $aba;
         $this->data['total_os'] = $this->clientes_model->contarOsDoCliente($id);
         $this->data['total_vendas'] = $this->clientes_model->contarVendasDoCliente($id);
+        $this->data['total_veiculos'] = $this->veiculos_model->contarDoCliente($id);
+        $this->data['veiculos'] = $aba === 'veiculos' ? $this->veiculos_model->listarDoCliente($id) : [];
         // O segmento 3 da URL é o id do cliente: o início da página vai na query string.
         $porPagina = (int) $this->data['configuration']['per_page'];
         $offset = max(0, (int) $this->input->get('inicio'));
         $this->data['os'] = $aba === 'os' ? $this->clientes_model->osDoCliente($id, $porPagina, $offset) : [];
         $this->data['vendas'] = $aba === 'vendas' ? $this->clientes_model->vendasDoCliente($id, $porPagina, $offset) : [];
-        $this->data['paginacao'] = $aba === 'dados'
+        $this->data['paginacao'] = in_array($aba, ['dados', 'veiculos'], true)
             ? null
             : $this->paginacao(site_url('clientes/visualizar/' . $id), $aba === 'os' ? $this->data['total_os'] : $this->data['total_vendas'], $offset, 'inicio', ['aba' => $aba]);
         $this->data['pode'] = [
             'editar' => $this->permite('eCliente'),
             'excluir' => $this->permite('dCliente'),
+            'adicionar_veiculo' => $this->permite('aCliente'),
             'ver_os' => $this->permite('vOs'),
             'editar_os' => $this->permite('eOs'),
             'ver_venda' => $this->permite('vVenda'),

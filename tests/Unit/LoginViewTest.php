@@ -121,7 +121,8 @@ final class LoginViewTest extends MaposTestCase
 
         $this->assertStringContainsString('<title>Entrar — Oficina &quot;&lt;Zé&gt;&quot;</title>', $html);
         $this->assertMatchesRegularExpression('#<span class="[^"]*font-display[^"]*">Oficina &quot;&lt;Zé&gt;&quot;</span>#', $html);
-        $this->assertStringContainsString('Versão 5&lt;1', $html);
+        // Mecanica: a tela de login não mostra a versão.
+        $this->assertStringNotContainsString('Versão', $html);
         $this->assertStringNotContainsString('<Zé>', $html);
     }
 

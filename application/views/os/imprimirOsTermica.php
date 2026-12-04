@@ -71,6 +71,11 @@ if (!empty($result->cidade) || !empty($result->estado) || !empty($result->cep)) 
                             <?php if ($result->garantia != null) { ?><td><b>Garantia:</b><br><?php echo e($result->garantia . ' dia(s)'); ?></td><?php } ?>
                         </tr>
                     <?php } ?>
+                    <?php if (veiculoDaOs($result)) { ?>
+                        <tr>
+                            <td colspan="5"><b>Veículo: </b><?= e(veiculoRotulo(veiculoDaOs($result)) . ($result->km_entrada !== null ? ' · entrada ' . veiculoKmExibicao($result->km_entrada) : '')) ?></td>
+                        </tr>
+                    <?php } ?>
                     <?php if ($result->descricaoProduto != null) { ?>
                         <tr>
                             <td colspan="5"><b>Descrição: </b><?php echo printSafeHtml($result->descricaoProduto) ?></td>
@@ -261,6 +266,11 @@ if (!empty($result->cidade) || !empty($result->estado) || !empty($result->cep)) 
                                 <b>Garantia: </b><?php echo e($result->garantia . ' dia(s)'); ?>
                             <?php } ?>
                         </td>
+                        </tr>
+                    <?php } ?>
+                    <?php if (veiculoDaOs($result)) { ?>
+                        <tr>
+                            <td colspan="5"><b>Veículo: </b><?= e(veiculoRotulo(veiculoDaOs($result)) . ($result->km_entrada !== null ? ' · entrada ' . veiculoKmExibicao($result->km_entrada) : '')) ?></td>
                         </tr>
                     <?php } ?>
                     <?php if ($result->descricaoProduto != null) { ?>

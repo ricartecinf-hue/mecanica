@@ -33,6 +33,8 @@ $dados = $campos([
         : $os->nomeCliente,
     'Contato' => trim(implode(' · ', array_filter([$os->celular_cliente, $os->telefone_cliente]))),
     'Técnico responsável' => $os->nome,
+    'Veículo' => veiculoDaOs($os) ? veiculoRotulo(veiculoDaOs($os)) : null,
+    'Km de entrada' => veiculoKmExibicao($os->km_entrada ?? null),
     'Entrada' => dataBr($os->dataInicial),
     'Previsão de entrega' => dataBr($os->dataFinal),
     'Garantia' => (int) $os->garantia > 0 ? (int) $os->garantia . ' dias' . ($garantia_ate ? ', até ' . dataBr($garantia_ate) : '') : null,

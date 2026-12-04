@@ -174,6 +174,16 @@ $config['permissions_map'] = [
         'formatarChave' => false,
     ],
 
+    // Veículos dos clientes (Mecanica): usam as permissões de cliente.
+    'Veiculos' => [
+        'index' => 'vCliente',
+        'adicionar' => 'aCliente',
+        'cadastroRapido' => 'aCliente',
+        'editar' => 'eCliente',
+        'excluir' => 'dCliente',
+        'doCliente' => ['aOs', 'eOs'],
+    ],
+
     // O construtor exige cPermissao para todos os métodos.
     'Permissoes' => [
         'index' => 'cPermissao',

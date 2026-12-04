@@ -4,6 +4,9 @@
  * Regras da OS usadas pelas telas migradas (#2842), em funções puras para
  * serem testadas sem banco nem sessão.
  */
+// Veículo e km de entrada da OS (Mecanica) usam as regras do cadastro de veículos.
+require_once __DIR__ . '/veiculos_helper.php';
+
 if (! function_exists('osTextoCurto')) {
     /**
      * Resumo em texto puro de um campo que pode guardar HTML (descricaoProduto,
@@ -214,6 +217,18 @@ if (! function_exists('osDadosDoFormulario')) {
             $erros['garantia'] = 'Informe a garantia em dias, de 0 a 9999.';
         }
 
+        // Veículo opcional; o controller confere se é do cliente escolhido.
+        $veiculoId = $id('veiculos_id');
+        if ($veiculoId === null && $texto('veiculos_id') !== '') {
+            $erros['veiculos_id'] = 'Escolha um veículo da lista.';
+        }
+        $kmEntrada = veiculoKm($post['km_entrada'] ?? null);
+        if ($kmEntrada === false) {
+            $erros['km_entrada'] = 'Informe a quilometragem só com números.';
+        } elseif ($kmEntrada !== null && $veiculoId === null && ! isset($erros['veiculos_id'])) {
+            $erros['veiculos_id'] = 'Escolha o veículo da km de entrada.';
+        }
+
         $dados = [
             'clientes_id' => $clienteId,
             'usuarios_id' => $tecnicoId,
@@ -222,6 +237,8 @@ if (! function_exists('osDadosDoFormulario')) {
             'dataFinal' => $dataFinal,
             'garantia' => $garantia === '' ? '' : (string) (int) $garantia,
             'garantias_id' => $garantiaId,
+            'veiculos_id' => $veiculoId,
+            'km_entrada' => $kmEntrada === false ? null : $kmEntrada,
         ];
         foreach (OS_CAMPOS_TEXTO as $campo) {
             $dados[$campo] = osTextoParaGravar(is_scalar($post[$campo] ?? null) ? (string) $post[$campo] : '');
@@ -242,7 +259,7 @@ if (! function_exists('osValoresDoFormulario')) {
      */
     function osValoresDoFormulario(?array $post, ?object $os, array $padrao = []): array
     {
-        $campos = ['cliente', 'clientes_id', 'tecnico', 'usuarios_id', 'status_id', 'dataInicial', 'dataFinal', 'garantia', 'termoGarantia', 'garantias_id', ...OS_CAMPOS_TEXTO];
+        $campos = ['cliente', 'clientes_id', 'tecnico', 'usuarios_id', 'status_id', 'dataInicial', 'dataFinal', 'garantia', 'termoGarantia', 'garantias_id', 'veiculos_id', 'km_entrada', ...OS_CAMPOS_TEXTO];
 
         if ($post !== null) {
             $valores = [];
@@ -265,6 +282,8 @@ if (! function_exists('osValoresDoFormulario')) {
                 'garantia' => (string) ($os->garantia ?? ''),
                 'termoGarantia' => (string) ($os->refGarantia ?? ''),
                 'garantias_id' => (string) ($os->garantias_id ?? ''),
+                'veiculos_id' => (string) ($os->veiculos_id ?? ''),
+                'km_entrada' => (string) ($os->km_entrada ?? ''),
             ];
             foreach (OS_CAMPOS_TEXTO as $campo) {
                 $valores[$campo] = osTextoParaEdicao($os->{$campo} ?? null);

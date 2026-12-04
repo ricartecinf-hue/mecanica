@@ -152,10 +152,19 @@ class Os_model extends CI_Model
     {
         $this->db->select('os.*, clientes.*, clientes.celular as celular_cliente, clientes.telefone as telefone_cliente, clientes.contato as contato_cliente, garantias.refGarantia, garantias.textoGarantia, usuarios.telefone as telefone_usuario, usuarios.email as email_usuario, usuarios.nome');
         $this->db->select(OS_STATUS_CAMPOS);
+        // Veículo da OS (Mecanica), com prefixo: veiculos.observacoes colidiria
+        // com os.observacoes. Só com a migration aplicada (table_exists fica em cache).
+        $comVeiculo = $this->db->table_exists('veiculos');
+        if ($comVeiculo) {
+            $this->db->select('veiculos.placa as veiculo_placa, veiculos.marca as veiculo_marca, veiculos.modelo as veiculo_modelo, veiculos.ano as veiculo_ano, veiculos.cor as veiculo_cor, veiculos.combustivel as veiculo_combustivel');
+        }
         $this->db->from('os');
         $this->db->join('clientes', 'clientes.idClientes = os.clientes_id');
         $this->db->join('usuarios', 'usuarios.idUsuarios = os.usuarios_id');
         $this->db->join('garantias', 'garantias.idGarantias = os.garantias_id', 'left');
+        if ($comVeiculo) {
+            $this->db->join('veiculos', 'veiculos.id = os.veiculos_id', 'left');
+        }
         osStatusJuntar($this->db);
         $this->db->where('os.idOs', $id);
         $this->db->limit(1);

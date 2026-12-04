@@ -73,7 +73,7 @@ if (! function_exists('layoutMenu')) {
     {
         return [
             ['grupo' => 'Operação', 'label' => 'Início', 'icon' => 'house', 'url' => '', 'rota' => ['Mapos', 'index'], 'ativo' => ['Mapos/index']],
-            ['grupo' => 'Operação', 'label' => 'Cliente / Fornecedor', 'icon' => 'user', 'url' => 'clientes', 'rota' => ['Clientes', 'index'], 'ativo' => ['Clientes']],
+            ['grupo' => 'Operação', 'label' => 'Cliente / Fornecedor', 'icon' => 'user', 'url' => 'clientes', 'rota' => ['Clientes', 'index'], 'ativo' => ['Clientes', 'Veiculos']],
             ['grupo' => 'Operação', 'label' => 'Produtos', 'icon' => 'shopping-basket', 'url' => 'produtos', 'rota' => ['Produtos', 'index'], 'ativo' => ['Produtos']],
             ['grupo' => 'Operação', 'label' => 'Serviços', 'icon' => 'wrench', 'url' => 'servicos', 'rota' => ['Servicos', 'index'], 'ativo' => ['Servicos']],
             ['grupo' => 'Operação', 'label' => 'Vendas', 'icon' => 'shopping-cart', 'url' => 'vendas', 'rota' => ['Vendas', 'index'], 'ativo' => ['Vendas']],
@@ -248,6 +248,7 @@ if (! defined('LAYOUT_ROTULOS')) {
         'novoscodigosdoisfatores' => 'Autenticação em dois fatores',
         'desativardoisfatores' => 'Autenticação em dois fatores',
         'minhaconta' => 'Minha conta',
+        'veiculos' => 'Veículos',
     ]);
 }
 
@@ -318,13 +319,36 @@ if (! function_exists('layoutUrlAsset')) {
     }
 }
 
+if (! function_exists('assetsVersao')) {
+    /**
+     * Versão posta na URL dos assets (?v=): a app_version e, na imagem do
+     * Mecanica, a marca do build (assets/build.txt, gerado pelo Dockerfile).
+     * Sem ela o navegador seguiria com o JS e o CSS antigos depois de um
+     * deploy, já que a app_version do fork não muda.
+     */
+    function assetsVersao(): string
+    {
+        static $versao = null;
+        if ($versao === null) {
+            $versao = (string) config_item('app_version');
+            $build = defined('FCPATH') ? FCPATH . 'assets/build.txt' : '';
+            $marca = $build !== '' && is_file($build) ? (string) preg_replace('/[^A-Za-z0-9]/', '', (string) file_get_contents($build)) : '';
+            if ($marca !== '') {
+                $versao .= '-' . substr($marca, 0, 12);
+            }
+        }
+
+        return $versao;
+    }
+}
+
 if (! function_exists('assetUrl')) {
     /**
-     * URL de um arquivo local de assets/ com a versão do Map-OS (app_version).
+     * URL de um arquivo local de assets/ com a versão dos assets (assetsVersao()).
      */
     function assetUrl(string $caminho, ?string $versao = null): string
     {
-        return layoutUrlAsset($caminho, base_url(), $versao ?? (string) config_item('app_version'));
+        return layoutUrlAsset($caminho, base_url(), $versao ?? assetsVersao());
     }
 }
 

@@ -370,6 +370,7 @@ class Os extends MY_Controller
         $anexos = $this->os_model->getAnexos($idOs);
         $anotacoes = $this->os_model->getAnotacoes($idOs);
         $historico = $this->os_model->getHistorico($idOs);
+        $checklist = $this->os_model->getChecklist($idOs);
 
         $pixPayload = $this->os_model->getPixPayload($idOs, $configuracao['pix_key'] ?? null, $emitente);
         $telefone = osTelefoneWhatsApp($os->celular_cliente ?: $os->telefone_cliente);
@@ -399,6 +400,8 @@ class Os extends MY_Controller
             'anexos' => $anexos,
             'anotacoes' => $anotacoes,
             'historico' => $historico,
+            'checklist' => $checklist,
+            'checklist_itens' => checklistItens($checklist->itens ?? null),
             'status_ao_faturar' => osStatusPorId(osStatusFaturarId($configuracao['os_status_faturar'] ?? null))->nome ?? '',
             'historico_disponivel' => $this->os_model->historicoDisponivel(),
             'cobranca' => $cobrancas[0] ?? null,
@@ -561,6 +564,7 @@ class Os extends MY_Controller
         $this->data['produtos'] = $this->os_model->getProdutos($this->uri->segment(3));
         $this->data['servicos'] = $this->os_model->getServicos($this->uri->segment(3));
         $this->data['anexos'] = $this->os_model->getAnexos($this->uri->segment(3));
+        $this->data['checklist'] = $this->os_model->getChecklist((int) $this->uri->segment(3));
         $this->data['emitente'] = $this->mapos_model->getEmitente();
         if ($this->data['configuration']['pix_key']) {
             $this->data['qrCode'] = $this->os_model->getQrCode(
@@ -770,6 +774,9 @@ class Os extends MY_Controller
         $this->os_model->delete('produtos_os', 'os_id', $id);
         $this->os_model->delete('anexos', 'os_id', $id);
         $this->os_model->delete('anotacoes_os', 'os_id', $id);
+        if ($this->db->table_exists('os_checklist')) {
+            $this->os_model->delete('os_checklist', 'os_id', $id);
+        }
         if ($this->os_model->historicoDisponivel()) {
             $this->os_model->delete('os_historico', 'os_id', $id);
         }
@@ -1085,6 +1092,7 @@ class Os extends MY_Controller
             'servico' => ['abas', 'servicos', 'totais', 'desconto', 'pix'],
             'anexo' => ['abas', 'anexos'],
             'anotacao' => ['abas', 'anotacoes'],
+            'checklist' => ['abas', 'checklist'],
             'desconto' => ['totais', 'desconto', 'pix'],
             default => throw new InvalidArgumentException("Tipo de trecho desconhecido: {$tipo}"),
         };
@@ -1453,6 +1461,41 @@ class Os extends MY_Controller
      * Anotação interna da OS. O autor vai no próprio texto, entre colchetes,
      * como na v4 (a tabela anotacoes_os não tem coluna de usuário).
      */
+    /**
+     * Grava o checklist de revisão da OS (Mecanica, etapa 5): estado e
+     * observação de cada item, avarias e a assinatura do cliente.
+     */
+    public function checklist()
+    {
+        if (! $this->permission->checkPermission($this->session->userdata('permissao'), 'eOs')) {
+            $this->responderJson(403, ['result' => false, 'message' => 'Você não tem permissão para editar O.S.']);
+
+            return;
+        }
+
+        $os = $this->osParaAlterar();
+        if (! $os) {
+            return;
+        }
+
+        $idOs = (int) $os->idOs;
+        [$dados, $erros] = checklistDadosDoFormulario($this->input->post());
+        if ($erros !== []) {
+            $this->responderJson(422, ['result' => false, 'message' => 'Confira os campos marcados.', 'erros' => $erros]);
+
+            return;
+        }
+
+        if (! $this->os_model->salvarChecklist($idOs, $dados, $this->usuarioLogado())) {
+            $this->responderJson(500, ['result' => false, 'message' => 'Não foi possível gravar o checklist. Tente de novo.']);
+
+            return;
+        }
+
+        log_info('Salvou o checklist de revisão de uma OS. ID (OS): ' . $idOs);
+        $this->responderTrechos($idOs, 'checklist', 'Checklist salvo.');
+    }
+
     public function adicionarAnotacao()
     {
         if (! $this->permission->checkPermission($this->session->userdata('permissao'), 'eOs')) {

@@ -88,6 +88,28 @@ $statusOpcoes = osStatusOpcoes($editando ? $os->status_id : null);
 
         <section class="<?= e($caixa) ?>" aria-labelledby="secao-responsaveis">
             <h2 id="secao-responsaveis" class="text-heading-sm text-text">Cliente e responsável</h2>
+            <?php if (! $editando) { ?>
+                <div class="<?= e($grade) ?>">
+                    <div>
+                        <?= component('input', [
+                            'name' => 'placa_busca',
+                            'id' => 'os-placa',
+                            'label' => 'Placa',
+                            'placeholder' => 'ABC1D23',
+                            'help' => 'Digite a placa de um carro já cadastrado: o cliente e o veículo entram sozinhos.',
+                            'autocomplete' => 'off',
+                            'attrs' => [
+                                'autofocus' => true,
+                                'maxlength' => '8',
+                                'autocapitalize' => 'characters',
+                                'form' => 'os-placa-sem-envio',
+                                'data-os-placa' => site_url('veiculos/porPlaca'),
+                            ],
+                        ]) ?>
+                        <div class="mt-1 text-caption text-muted" aria-live="polite" data-os-placa-aviso></div>
+                    </div>
+                </div>
+            <?php } ?>
             <div class="<?= e($grade) ?>">
                 <div<?= componenteAtributos($wrapper(site_url('os/autoCompleteCliente'), 'clientes_id', $pode['cadastrar_cliente'] ? [
                     'data-autocomplete-novo' => site_url('clientes/adicionar'),
@@ -99,7 +121,6 @@ $statusOpcoes = osStatusOpcoes($editando ? $os->status_id : null);
                         'required' => true,
                         'placeholder' => 'Nome, documento ou telefone',
                         'attrs' => [
-                            'autofocus' => ! $editando,
                             'data-msg-vazio' => 'Escolha o cliente da OS.',
                             'data-msg-invalido' => 'Escolha um cliente da lista.',
                         ],

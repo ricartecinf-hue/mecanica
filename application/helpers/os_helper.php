@@ -6,6 +6,7 @@
  */
 // Veículo e km de entrada da OS (Mecanica) usam as regras do cadastro de veículos.
 require_once __DIR__ . '/veiculos_helper.php';
+require_once __DIR__ . '/checklist_helper.php';
 
 if (! function_exists('osTextoCurto')) {
     /**
@@ -307,7 +308,7 @@ if (! defined('OS_FORMAS_PAGAMENTO')) {
 
 if (! defined('OS_ABAS')) {
     // Abas da tela da OS (?aba=), na ordem em que aparecem.
-    define('OS_ABAS', ['resumo', 'produtos', 'servicos', 'anexos', 'anotacoes', 'historico']);
+    define('OS_ABAS', ['resumo', 'checklist', 'produtos', 'servicos', 'anexos', 'anotacoes', 'historico']);
 }
 
 if (! function_exists('osNumero')) {

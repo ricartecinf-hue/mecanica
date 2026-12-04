@@ -15,3 +15,18 @@ test('resposta inválida vira só a opção vazia', () => {
     assert.deepEqual(opcoesDeVeiculos(undefined, 'Nenhum'), [{ value: '', label: 'Nenhum' }]);
     assert.deepEqual(opcoesDeVeiculos('x'), [{ value: '', label: 'Sem veículo' }]);
 });
+
+test('placa normalizada e completa (antiga ou Mercosul)', async () => {
+    const { placaNormalizada, placaCompleta } = await import('../../assets/js/modules/os/formulario.js');
+    assert.equal(placaNormalizada(' abc-1d23 '), 'ABC1D23');
+    assert.equal(placaNormalizada(null), '');
+    assert.ok(placaCompleta('ABC1234'));
+    assert.ok(placaCompleta('ABC1D23'));
+    assert.ok(!placaCompleta('ABC12'));
+    assert.ok(!placaCompleta('1BC1234'));
+});
+
+test('ponto da assinatura na resolução do quadro', async () => {
+    const { pontoNoQuadro } = await import('../../assets/js/modules/os/assinatura.js');
+    assert.deepEqual(pontoNoQuadro({ clientX: 110, clientY: 60 }, { left: 10, top: 20 }, 2), { x: 200, y: 80 });
+});

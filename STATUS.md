@@ -1,5 +1,14 @@
 # STATUS
 
+## 04/12/2026, branch master: etapa 5
+- **Etapa 2 em produção** (push 4b2f71c1 e deploy hoje; backup `db-20261204-1157-antes-etapa2.sql.gz`). Conferido: migrations ok, login 200, `/install` 404, rota do histórico respondendo.
+- **Etapa 5 (checklist de revisão) + abrir OS pela placa: prontos no código, commit local, sem push e sem deploy** (esperando ok do Ricardo).
+- **O que entrou:** aba Checklist na OS com 14 itens fixos (OK/Atenção/Trocar + observação), avarias na entrada (fotos pelos Anexos), assinatura do cliente com o dedo, contagem na aba, impressão A4 com itens, avarias e assinatura. Na OS nova, digitar a placa preenche cliente e veículo. Migration `20261205000000_create_os_checklist`.
+- **Testado:** PHPUnit 1751 ok, PHPStan ok, php-cs-fixer ok, escape ok, JS 206 ok. Cópia isolada com o banco de produção: migration no MySQL, OS criada pela placa, checklist salvo (itens, observação, avarias, assinatura), "Assinar de novo", impressão com checklist e assinatura, tela em 390 px. Ambiente apagado.
+- **Não testado:** celular de verdade (toque e câmera); usuário sem permissão de editar OS pelo navegador (coberto pelo teste automático).
+- **Decisão:** consulta de placa em serviço pago externo está fora (Ricardo, 04/12/2026). Busca de placa nos carros já cadastrados continua.
+- **Próximo:** commit + push + deploy da etapa 5 com ok; depois etapa 4 (orçamento aprovado por link).
+
 ## 04/12/2026, branch master: etapa 2
 - **Etapa 2 (histórico por placa) pronta no código, commit local, sem push e sem deploy** (esperando ok do Ricardo).
 - **O que entrou:** tela de histórico do veículo (resumo, total gasto, OS com entrada, km, status, serviços e peças, total); links na aba Veículos do cliente e no resumo da OS; busca do topo (Ctrl+K e completa) acha placa com ou sem traço e modelo; listagem de OS acha pela placa.

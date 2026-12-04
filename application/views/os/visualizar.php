@@ -138,6 +138,8 @@ $textos = [
 
         <div data-os-parte="desconto"><?php $this->load->view('os/partes/desconto'); ?></div>
         <div data-os-parte="pix"><?php $this->load->view('os/partes/pix'); ?></div>
+    <?php } elseif ($aba === 'checklist') { ?>
+        <div data-os-parte="checklist"><?php $this->load->view('os/partes/checklist'); ?></div>
     <?php } elseif ($aba === 'produtos' || $aba === 'servicos') { ?>
         <?php $produto = $aba === 'produtos'; ?>
         <?php if ($pode['editar']) { ?>

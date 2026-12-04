@@ -106,6 +106,8 @@ $totalProdutos = 0;
                     </div>
                 <?php endif; ?>
 
+                <?php $this->load->view('os/partes/checklist-impressao'); ?>
+
                 <?php if ($result->descricaoProduto) : ?>
                     <div class="doc-subtitulo">DESCRIÇÃO</div>
                     <div class="doc-dados">
@@ -269,7 +271,14 @@ $totalProdutos = 0;
                     <span>Data final: <b><?= $result->dataFinal ? date('d/m/Y', strtotime($result->dataFinal)) : '' ?></b></span>
                 </div>
                 <div class="flex justify-around">
-                    <span class="doc-assinatura">Assinatura do cliente</span>
+                    <?php if (! empty($checklist->assinatura)) : ?>
+                        <span class="flex w-2/5 flex-col items-center">
+                            <img src="<?= e($checklist->assinatura) ?>" alt="Assinatura do cliente" class="mt-2 h-12 w-auto">
+                            <span class="doc-assinatura mt-0 w-full">Assinatura do cliente</span>
+                        </span>
+                    <?php else : ?>
+                        <span class="doc-assinatura">Assinatura do cliente</span>
+                    <?php endif; ?>
                     <span class="doc-assinatura">Assinatura do técnico</span>
                 </div>
             </footer>
@@ -372,6 +381,8 @@ $totalProdutos = 0; ?>
                             </div>
                         </div>
                     <?php endif; ?>
+
+                    <?php $this->load->view('os/partes/checklist-impressao'); ?>
 
                     <?php if ($result->descricaoProduto) : ?>
                         <div class="doc-subtitulo">DESCRIÇÃO</div>
@@ -536,7 +547,14 @@ $totalProdutos = 0; ?>
                         <span>Data final: <b><?= $result->dataFinal ? date('d/m/Y', strtotime($result->dataFinal)) : '' ?></b></span>
                     </div>
                     <div class="flex justify-around">
+                        <?php if (! empty($checklist->assinatura)) : ?>
+                        <span class="flex w-2/5 flex-col items-center">
+                            <img src="<?= e($checklist->assinatura) ?>" alt="Assinatura do cliente" class="mt-2 h-12 w-auto">
+                            <span class="doc-assinatura mt-0 w-full">Assinatura do cliente</span>
+                        </span>
+                    <?php else : ?>
                         <span class="doc-assinatura">Assinatura do cliente</span>
+                    <?php endif; ?>
                         <span class="doc-assinatura">Assinatura do técnico</span>
                     </div>
                 </footer>

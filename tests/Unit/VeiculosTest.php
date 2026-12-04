@@ -362,4 +362,34 @@ final class VeiculosTest extends MaposTestCase
         $this->assertSame(403, $status);
         $this->assertArrayNotHasKey('veiculos', $corpo);
     }
+
+    public function testPorPlacaAchaOVeiculoEOCliente(): void
+    {
+        $this->criarBanco();
+        $model = $this->model();
+        $model->adicionar(['clientes_id' => 1, 'placa' => 'ABC1D23', 'marca' => 'Fiat', 'modelo' => 'Uno']);
+        $model->adicionar(['clientes_id' => 2, 'placa' => 'XYZ9876']);
+
+        $controller = $this->controller([], true, 'abc-1d23');
+        $controller->porPlaca();
+        [$status, $corpo] = $this->resposta($controller);
+        $this->assertSame(200, $status);
+        $this->assertSame([['id' => '1', 'rotulo' => 'ABC1D23 · Fiat Uno', 'km' => '', 'cliente_id' => '1', 'cliente_nome' => 'Ana']], $corpo['veiculos']);
+
+        // A mesma placa em dois clientes (carro vendido): os dois voltam.
+        $model->adicionar(['clientes_id' => 2, 'placa' => 'ABC1D23']);
+        $dois = $this->controller([], true, 'ABC1D23');
+        $dois->porPlaca();
+        $this->assertSame(['Bruno', 'Ana'], array_column($this->resposta($dois)[1]['veiculos'], 'cliente_nome'));
+
+        $invalida = $this->controller([], true, 'ABC');
+        $invalida->porPlaca();
+        $this->assertSame([], $this->resposta($invalida)[1]['veiculos']);
+
+        $negado = $this->controller([], false, 'ABC1D23');
+        $negado->porPlaca();
+        [$status, $corpo] = $this->resposta($negado);
+        $this->assertSame(403, $status);
+        $this->assertArrayNotHasKey('veiculos', $corpo);
+    }
 }

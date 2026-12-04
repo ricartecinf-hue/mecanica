@@ -160,6 +160,7 @@ $config['permissions_map'] = [
         'faturar' => 'eOs',
         'adicionarAnotacao' => 'eOs',
         'excluirAnotacao' => 'eOs',
+        'checklist' => 'eOs',
         'excluir' => 'dOs',
         'autoCompleteProduto' => ['aOs', 'eOs'],
         'autoCompleteTermoGarantia' => ['aOs', 'eOs'],
@@ -182,6 +183,7 @@ $config['permissions_map'] = [
         'editar' => 'eCliente',
         'excluir' => 'dCliente',
         'doCliente' => ['aOs', 'eOs'],
+        'porPlaca' => ['aOs', 'eOs'],
         'historico' => ['todas' => ['vCliente', 'vOs']],
     ],
 

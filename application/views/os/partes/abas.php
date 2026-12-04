@@ -9,6 +9,7 @@
  * @var list<object> $servicos
  * @var list<object> $anexos
  * @var list<object> $anotacoes
+ * @var array<string, array{estado: string, obs: string}> $checklist_itens
  */
 $idOs = (int) $os->idOs;
 $url = static fn (string $nome) => site_url('os/visualizar/' . $idOs) . ($nome === 'resumo' ? '' : listagemQuery(['aba' => $nome]));
@@ -17,6 +18,7 @@ $url = static fn (string $nome) => site_url('os/visualizar/' . $idOs) . ($nome =
     'label' => 'Seções da OS',
     'items' => [
         ['label' => 'Resumo', 'url' => $url('resumo'), 'active' => $aba === 'resumo', 'icon' => 'file-text'],
+        ['label' => 'Checklist', 'url' => $url('checklist'), 'active' => $aba === 'checklist', 'icon' => 'clipboard-check', 'count' => count(array_filter($checklist_itens, static fn (array $item) => $item['estado'] !== ''))],
         ['label' => 'Produtos', 'url' => $url('produtos'), 'active' => $aba === 'produtos', 'icon' => 'package', 'count' => count($produtos)],
         ['label' => 'Serviços', 'url' => $url('servicos'), 'active' => $aba === 'servicos', 'icon' => 'wrench', 'count' => count($servicos)],
         ['label' => 'Anexos', 'url' => $url('anexos'), 'active' => $aba === 'anexos', 'icon' => 'paperclip', 'count' => count($anexos)],

@@ -677,4 +677,36 @@ class Os_model extends CI_Model
 
         return $itens;
     }
+
+    /** O checklist de revisão da OS (Mecanica), ou null. Sem a tabela (migration pendente), null. */
+    public function getChecklist(int $idOs): ?object
+    {
+        if (! $this->db->table_exists('os_checklist')) {
+            return null;
+        }
+
+        return $this->db->where('os_id', $idOs)->limit(1)->get('os_checklist')->row() ?: null;
+    }
+
+    /**
+     * Grava o checklist da OS (cria na primeira vez). A assinatura só muda
+     * se vier em $dados; assinado_em acompanha.
+     *
+     * @param  array<string, mixed>  $dados  de checklistDadosDoFormulario()
+     */
+    public function salvarChecklist(int $idOs, array $dados, ?int $usuarioId): bool
+    {
+        $agora = date('Y-m-d H:i:s');
+        $linha = ['itens' => $dados['itens'] ?? null, 'avarias' => $dados['avarias'] ?? null, 'usuarios_id' => $usuarioId, 'atualizado_em' => $agora];
+        if (array_key_exists('assinatura', $dados)) {
+            $linha['assinatura'] = $dados['assinatura'];
+            $linha['assinado_em'] = $dados['assinatura'] === null ? null : $agora;
+        }
+
+        if ($this->getChecklist($idOs) === null) {
+            return (bool) $this->db->insert('os_checklist', $linha + ['os_id' => $idOs]);
+        }
+
+        return (bool) $this->db->where('os_id', $idOs)->update('os_checklist', $linha);
+    }
 }

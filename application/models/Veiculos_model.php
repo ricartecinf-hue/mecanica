@@ -103,4 +103,21 @@ class Veiculos_model extends CI_Model
             ->join('clientes', 'clientes.idClientes = veiculos.clientes_id', 'left')
             ->where('veiculos.id', $id)->limit(1)->get('veiculos')->row() ?: null;
     }
+
+    /**
+     * Veículos com esta placa (já normalizada), com o cliente dono: a mesma
+     * placa pode estar em mais de um cliente (carro vendido).
+     *
+     * @return list<object>
+     */
+    public function porPlaca(string $placa, int $limite = 10): array
+    {
+        if ($placa === '' || ! $this->db->table_exists('veiculos')) {
+            return [];
+        }
+
+        return $this->db->select('veiculos.*, clientes.nomeCliente')
+            ->join('clientes', 'clientes.idClientes = veiculos.clientes_id')
+            ->where('veiculos.placa', $placa)->order_by('veiculos.id', 'desc')->limit($limite)->get('veiculos')->result();
+    }
 }

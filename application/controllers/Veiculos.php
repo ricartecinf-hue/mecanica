@@ -204,6 +204,28 @@ class Veiculos extends MY_Controller
     }
 
     /**
+     * Abrir a OS pela placa: os veículos com a placa digitada (veiculos/porPlaca/ABC1D23),
+     * com o cliente dono. 200 {result, veiculos: [{id, rotulo, km, cliente_id, cliente_nome}]};
+     * placa inválida devolve lista vazia.
+     */
+    public function porPlaca()
+    {
+        if (! $this->hasAnyPermission(['aOs', 'eOs'])) {
+            $this->responderJson(403, ['result' => false, 'message' => 'Você não tem permissão para isso.']);
+
+            return;
+        }
+
+        $placa = veiculoPlaca(rawurldecode((string) $this->uri->segment(3)));
+        $veiculos = $placa === null ? [] : $this->veiculos_model->porPlaca($placa);
+
+        $this->responderJson(200, ['result' => true, 'veiculos' => array_map(static fn (object $v) => veiculoItemDeLista($v) + [
+            'cliente_id' => (string) $v->clientes_id,
+            'cliente_nome' => (string) $v->nomeCliente,
+        ], $veiculos)]);
+    }
+
+    /**
      * Cadastro rápido no modal do formulário da OS. 201 {result, message,
      * veiculo: {id, rotulo, km}}, 422 {result: false, erros} ou 403.
      */

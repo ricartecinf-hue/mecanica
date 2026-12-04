@@ -37,3 +37,6 @@ assets/userImage
 application/storage/
 # Backups e arquivos de trabalho do atualizador pelo painel.
 application/cache/atualizacao/
+
+# Dados locais (servidor, URLs)
+LOCAL.md

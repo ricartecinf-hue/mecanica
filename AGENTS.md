@@ -1,3 +1,15 @@
+# Mecanica (fork do Map-OS)
+
+Leia primeiro esta seção; o resto do arquivo são as regras do Map-OS original, que continuam valendo.
+
+- **O que é:** sistema de OS para oficina mecânica, fork de `RamonSilva20/mapos` (Apache 2.0, manter `LICENSE.txt`). Dono: Ricardo. Repositório: `ricartecinf-hue/mecanica` (público, por ser fork), remote `upstream` = Map-OS original.
+- **Onde roda:** Easypanel, projeto `apps`: serviço `mecanica` (build pelo `Dockerfile` da raiz, a partir do GitHub) e `mecanica-db` (mysql:8.4). Acesso ao servidor, painel e URLs ficam em `LOCAL.md` (fora do Git, repositório é público). Nunca colocar IP, senha, chave ou URL de painel em arquivo versionado.
+- **Dados persistentes:** volume `dados` em `/var/mapos-data` com `.env`, `storage/` (anexos, `STORAGE_PATH`), `uploads/` (logo) e `userImage/`. O `docker/easypanel/entrypoint.sh` cria os links no código, roda `php index.php tools migrate` a cada start e liga o cron (`docker/easypanel/cron`). Nunca montar volume em `/var/www/html` (escondia o código novo). Pasta `install/` é removida da imagem.
+- **Backups:** fazer dump do banco e cópia dos arquivos antes de mudança de volume ou migration arriscada (onde ficam: `LOCAL.md`).
+- **Marca:** nome "Mecanica" (`configuracoes.app_name` e `APP_NAME`), rodapé "© Mecanica", sem versão nem crédito ao Map-OS nas telas.
+- **Testar:** sem PHP/Docker local ligado, a imagem é testada no servidor em containers isolados com uma cópia do banco (detalhes em `LOCAL.md`). Apagar depois.
+- **Plano de melhorias (aprovado em 04/12/2026), nesta ordem:** 0 base/deploy · 1 veículos (cliente e OS) · 2 histórico por placa · 5 checklist de entrada com fotos e assinatura · 4 orçamento aprovado por link · mensagens automáticas por WhatsApp (Evolution API do Zuni, instância própria) · 3 agendamento online · 6 lembrete de revisão por km/tempo · 7 consulta de placa (serviço pago, decidir depois). Fora: comissão. SaaS multiempresa (`empresa_id`) adiado; tabelas novas devem ser fáceis de receber `empresa_id`.
+
 # Guidelines for AI Agents (Map-OS)
 
 This document provides instructions and technical guidelines for AI agents working in the Map-OS repository.

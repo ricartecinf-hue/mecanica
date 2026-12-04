@@ -18,7 +18,6 @@
  * entra escapado com e() e é ali que o módulo troca a mensagem depois.
  */
 $saudacao = layoutSaudacao((int) date('H'));
-$versao = (string) $this->config->item('app_version');
 $subtitulo = (string) $this->config->item('app_subname');
 
 $entrada = [
@@ -31,9 +30,6 @@ include APPPATH . 'views/entrada/inicio.php';
         <section class="relative flex flex-col items-start gap-4 sm:max-lg:pr-28">
             <img src="<?= e(base_url('assets/img/stickers/chave.svg')) ?>" alt="" aria-hidden="true" class="pointer-events-none absolute top-4 right-0 w-24 select-none max-sm:hidden lg:-top-24 lg:right-4 lg:w-32">
             <img src="<?= e(base_url('assets/img/stickers/notebook.svg')) ?>" alt="" aria-hidden="true" class="pointer-events-none absolute -bottom-40 right-16 w-36 select-none max-lg:hidden">
-            <?php if ($versao !== '') { ?>
-                <span class="rounded-xs bg-night px-2 py-1 text-caption text-on-dark max-sm:hidden"><?= e('Versão ' . $versao) ?></span>
-            <?php } ?>
             <h1 class="font-display text-display-hero-sm font-bold text-on-dark sm:text-display-large xl:text-display-hero">
                 Sua oficina em <span class="rounded-xs bg-accent-lime px-3 text-ink">ordem</span>.
             </h1>

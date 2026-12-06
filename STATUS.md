@@ -6,7 +6,7 @@
 - **Testado:** PHPUnit 1801 ok, PHPStan ok, cs-fixer ok, escape/inline/status ok, JS 208 ok. Cópia isolada com o banco de produção e chave falsa no sandbox do Asaas: senha errada/certa, validação, Asaas recusando a chave falsa com a mensagem dele, webhook sem token 401 e de outro cliente ignorado, painel e AJAX 402 com inadimplente, "Já paguei" sem confirmação mantém bloqueado, login e área do cliente abertos, volta ao normal em dia. Corrigido no teste: chave de config com mais de 20 caracteres; teste antigo instável do link (token começando com 0).
 - **Não testado:** criação real no Asaas (vai ser a do primeiro cliente), webhook real do Asaas.
 - **Assinatura do 1º cliente criada** em 06/12/2026 (R$ 75,00, cartão, 1º vencimento 07/12/2026), situação `pendente` conferida no banco.
-- **Falta (Ricardo):** cadastrar o webhook no Asaas (Integrações > Webhooks, eventos de cobrança, URL `.../index.php/assinatura/webhook`, token do `LOCAL.md`). Sem o webhook, o cron de hora em hora confere sozinho.
+- **Webhook cadastrado no Asaas** em 06/12/2026 (eventos de cobrança). Endpoint com o token do `.env` respondeu 200 e ignorou cliente de fora. Falta ver o 1º aviso real chegar (Asaas > Integrações > Logs de Webhooks).
 
 ## 06/12/2026, branch master: mensagens automáticas por WhatsApp
 - **Em produção** (commit ba8a927a, deploy 06/12/2026; backup `db-20261206-1357-antes-whatsapp.sql.gz`). Conferido: migration 20261208000000, tabela `whatsapp_fila`, cron instalado e rodando sem erro, login 200, `/install` 404, `.env` do volume com as 3 variáveis (instância `mecanica-ssmotores`, ainda não criada: nasce ao conectar), Evolution responde de dentro do container.

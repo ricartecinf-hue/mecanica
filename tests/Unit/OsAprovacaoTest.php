@@ -314,7 +314,8 @@ final class OsAprovacaoTest extends MaposTestCase
         $this->assertContains('Cache-Control: no-store', $pagina->output->cabecalhos);
         $this->assertContains('Referrer-Policy: no-referrer', $pagina->output->cabecalhos);
 
-        foreach (['0' . substr($token, 1), 'nada', null] as $errado) {
+        // Outro token válido no formato: troca o 1º caractere por um diferente.
+        foreach ([($token[0] === '0' ? '1' : '0') . substr($token, 1), 'nada', null] as $errado) {
             $invalido = $this->pagina($this->osModel());
             $invalido->ver($errado);
             $this->assertSame('invalido', $invalido->load->dados['estado']);
@@ -701,7 +702,7 @@ final class OsAprovacaoTest extends MaposTestCase
         $migration = new Migration_create_whatsapp_fila();
         $migration->db = $this->db;
         $migration->up();
-        foreach (['whats_auto_orcamento' => '1', 'whats_aviso_oficina' => '1', 'whats_numero_oficina' => '(54) 9900-0626'] as $chave => $valor) {
+        foreach (['whats_auto_orcamento' => '1', 'whats_aviso_oficina' => '1', 'whats_numero_oficina' => '(54) 9911-2233'] as $chave => $valor) {
             $this->db->insert('configuracoes', ['config' => $chave, 'valor' => $valor]);
         }
         $env = ['EVOLUTION_API_URL' => 'https://evo.test', 'EVOLUTION_API_KEY' => 'chave', 'EVOLUTION_INSTANCIA' => 'mecanica'];
@@ -729,7 +730,7 @@ final class OsAprovacaoTest extends MaposTestCase
         $this->assertSame('erro', $fila[0]->situacao);
         $this->assertStringContainsString('Olá Ana! O orçamento da OS #1 está pronto.', $fila[0]->texto);
         $this->assertSame('pendente', $fila[1]->situacao);
-        $this->assertSame('555499000626', $fila[1]->numero);
+        $this->assertSame('555499112233', $fila[1]->numero);
         $this->assertSame("Ana Souza recusou o orçamento da OS #1 (R$ 315,00).\n\nRecado: Caro\n\nhttp://mapos.test/index.php/os/visualizar/1", $fila[1]->texto);
     }
 }

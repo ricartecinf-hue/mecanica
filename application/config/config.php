@@ -463,10 +463,12 @@ $config['csrf_cookie_name'] = $_ENV['APP_CSRF_COOKIE_NAME'] ?? 'MAPOS_COOKIE';
 $config['csrf_expire'] = $_ENV['APP_CSRF_EXPIRE'] ?? 7200;
 $config['csrf_regenerate'] = isset($_ENV['APP_CSRF_REGENERATE']) ? filter_var($_ENV['APP_CSRF_REGENERATE'], FILTER_VALIDATE_BOOLEAN) : true;
 // csp/report recebe os relatórios de CSP que o navegador envia sozinho, sem token.
+// assinatura/webhook (Mecanica): o Asaas não tem o token; confere o
+// cabeçalho asaas-access-token.
 // aprovacao/responder (Mecanica): o token do link vai no POST e já impede
 // que outro site responda; sem a exclusão, o cliente que deixa a página
 // aberta mais de csrf_expire veria um erro ao aprovar.
-$config['csrf_exclude_uris'] = ['api.*+', 'csp/report', 'aprovacao/responder'];
+$config['csrf_exclude_uris'] = ['api.*+', 'csp/report', 'aprovacao/responder', 'assinatura/webhook'];
 
 /*
 |--------------------------------------------------------------------------

@@ -50,9 +50,9 @@ class Limite_login
 
     private const TABELA = 'login_attempts';
 
-    private const ESCOPOS = ['usuario', 'cliente', 'confirmacao', 'reset'];
+    private const ESCOPOS = ['usuario', 'cliente', 'confirmacao', 'reset', 'assinatura'];
 
-    private const ROTULOS = ['usuario' => 'painel', 'cliente' => 'área do cliente', 'confirmacao' => 'confirmação de senha', 'reset' => 'recuperação de senha'];
+    private const ROTULOS = ['usuario' => 'painel', 'cliente' => 'área do cliente', 'confirmacao' => 'confirmação de senha', 'reset' => 'recuperação de senha', 'assinatura' => 'admin da mensalidade'];
 
     /** @var mixed Query Builder do CodeIgniter (CI_DB_query_builder) */
     private $db;

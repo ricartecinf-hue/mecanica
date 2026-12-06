@@ -3,3 +3,5 @@
 */5 * * * * www-data /usr/local/bin/php /var/www/html/index.php email/retry > /dev/null 2>&1
 # Mensagens automáticas por WhatsApp (Mecanica)
 * * * * * www-data /usr/local/bin/php /var/www/html/index.php whatsapp_envio/processar > /dev/null 2>&1
+# Mensalidade (Mecanica): confere no Asaas caso algum aviso se perca
+17 * * * * www-data /usr/local/bin/php /var/www/html/index.php assinatura/conferir_todas > /dev/null 2>&1

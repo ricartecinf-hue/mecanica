@@ -36,7 +36,7 @@ final class WhatsappTest extends MaposTestCase
     public function testNumeroDoCliente(): void
     {
         $this->assertSame('5554999990626', whatsappNumero('(54) 99999-0626'));
-        $this->assertSame('555499000626', whatsappNumero('54 9900-0626'));
+        $this->assertSame('555499112233', whatsappNumero('54 9911-2233'));
         $this->assertSame('5554999990626', whatsappNumero('0 54 99999-0626'), 'Tira o 0 do DDD.');
         $this->assertSame('5555999990626', whatsappNumero('55 99999-0626'), '55 também é DDD (Santa Maria).');
         $this->assertSame('5554999990626', whatsappNumero('+55 54 99999-0626'));
@@ -93,7 +93,7 @@ final class WhatsappTest extends MaposTestCase
         foreach (WHATSAPP_CHAVES as $tipo => $chave) {
             $this->db->insert('configuracoes', ['config' => $chave, 'valor' => in_array($tipo, $ligadas, true) ? '1' : '0']);
         }
-        $this->db->insert('configuracoes', ['config' => 'whats_numero_oficina', 'valor' => '(54) 9900-0626']);
+        $this->db->insert('configuracoes', ['config' => 'whats_numero_oficina', 'valor' => '(54) 9911-2233']);
     }
 
     private function fila(): Whatsapp_model
@@ -241,7 +241,7 @@ final class WhatsappTest extends MaposTestCase
     {
         $this->criarBanco();
         $this->fila()->enfileirar(1, 'orcamento', '54999990626', 'a', self::ENV);
-        $this->fila()->enfileirar(1, 'aviso', '5499000626', 'b', self::ENV);
+        $this->fila()->enfileirar(1, 'aviso', '5499112233', 'b', self::ENV);
         $this->fila()->enfileirar(2, 'pronto', '54999990626', 'c', self::ENV);
 
         $this->assertSame(['orcamento'], array_column($this->fila()->daOs(1), 'tipo'));
@@ -326,8 +326,8 @@ final class WhatsappTest extends MaposTestCase
     {
         $this->assertArrayHasKey('whatsapp', CONFIG_ABAS);
 
-        [$config, $env, $erros] = configuracaoDadosDoFormulario('whatsapp', ['whats_auto_orcamento' => '1', 'whats_aviso_oficina' => '1', 'whats_numero_oficina' => '(54) 9900-0626']);
-        $this->assertSame(['whats_auto_orcamento' => '1', 'whats_auto_pronto' => '0', 'whats_aviso_oficina' => '1', 'whats_numero_oficina' => '(54) 9900-0626'], $config);
+        [$config, $env, $erros] = configuracaoDadosDoFormulario('whatsapp', ['whats_auto_orcamento' => '1', 'whats_aviso_oficina' => '1', 'whats_numero_oficina' => '(54) 9911-2233']);
+        $this->assertSame(['whats_auto_orcamento' => '1', 'whats_auto_pronto' => '0', 'whats_aviso_oficina' => '1', 'whats_numero_oficina' => '(54) 9911-2233'], $config);
         $this->assertSame([], $env, 'A chave da Evolution não passa pela tela.');
         $this->assertSame([], $erros);
 

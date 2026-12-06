@@ -22,6 +22,13 @@ class Whatsapp_envio extends CI_Controller
             return;
         }
 
+        // Mensalidade atrasada também para as mensagens (como no Zuni).
+        $this->load->helper('assinatura');
+        $situacao = $this->db->where('config', 'assinatura_situacao')->get('configuracoes')->row();
+        if (assinaturaBloqueia(['assinatura_situacao' => (string) ($situacao->valor ?? '')], $_ENV)) {
+            return;
+        }
+
         require_once __DIR__ . '/../libraries/Evolution.php';
         $evolution = new Evolution($config);
         $primeira = true;

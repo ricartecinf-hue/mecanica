@@ -29,7 +29,38 @@ class MY_Controller extends CI_Controller
         $this->exigirBancoAtualizado();
         $this->exigirDoisFatores();
         $this->load_configuration();
+        $this->exigirMensalidadeEmDia();
         $this->verificarPermissaoDaRota();
+    }
+
+    /**
+     * Mecanica: mensalidade atrasada (assinatura_situacao inadimplente, com o
+     * Asaas configurado) troca todo o painel pela tela "Acesso suspenso",
+     * com o link da fatura. AJAX recebe 402. O login, a página pública do
+     * orçamento e a área do cliente da oficina continuam funcionando.
+     */
+    protected function exigirMensalidadeEmDia(): void
+    {
+        $this->load->helper('assinatura');
+        if (! assinaturaBloqueia($this->data['configuration'] ?? [], $_ENV)) {
+            return;
+        }
+
+        $mensagem = 'O acesso está suspenso por falta de pagamento da mensalidade.';
+        if ($this->input->is_ajax_request()) {
+            $this->output->set_status_header(402)->set_content_type('application/json', 'utf-8')->set_output(json_encode(['result' => false, 'message' => $mensagem]));
+        } else {
+            require_once __DIR__ . '/../libraries/Asaas_assinatura.php';
+            $cliente = (string) ($this->data['configuration']['assinatura_cliente'] ?? '');
+            $link = $cliente !== '' ? (new Asaas_assinatura((array) assinaturaAsaas($_ENV)))->faturaEmAberto($cliente) : null;
+            $this->output->set_status_header(402)->set_output($this->load->view('assinatura/suspensa', [
+                'link' => $link,
+                'nome_sistema' => (string) ($this->data['configuration']['app_name'] ?? 'Mecanica'),
+                'nome_usuario' => (string) $this->session->userdata('nome_admin'),
+            ], true));
+        }
+        $this->output->_display();
+        $this->encerrar();
     }
 
     /**

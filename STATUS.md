@@ -1,5 +1,12 @@
 # STATUS
 
+## 06/12/2026, branch master: mensalidade pelo Asaas com bloqueio
+- **Pronto no código, commit local.** Decisão do Ricardo: todo sistema vendido cobra pelo Asaas e bloqueia sozinho sem pagamento.
+- **O que entrou:** tela `assinatura/admin` (senha própria) para criar a assinatura mensal no Asaas e pegar o link; webhook; conferência de hora em hora; "Acesso suspenso" no painel inteiro com o link da fatura e "Já paguei"; WhatsApp para quando bloqueado. Sem migration (usa `configuracoes`).
+- **Testado:** PHPUnit 1801 ok, PHPStan ok, cs-fixer ok, escape/inline/status ok, JS 208 ok. Cópia isolada com o banco de produção e chave falsa no sandbox do Asaas: senha errada/certa, validação, Asaas recusando a chave falsa com a mensagem dele, webhook sem token 401 e de outro cliente ignorado, painel e AJAX 402 com inadimplente, "Já paguei" sem confirmação mantém bloqueado, login e área do cliente abertos, volta ao normal em dia. Corrigido no teste: chave de config com mais de 20 caracteres; teste antigo instável do link (token começando com 0).
+- **Não testado:** criação real no Asaas (vai ser a do primeiro cliente), webhook real do Asaas.
+- **Para ligar:** variáveis no `.env` do volume, deploy, cadastrar o webhook no Asaas, criar a assinatura na tela de admin.
+
 ## 06/12/2026, branch master: mensagens automáticas por WhatsApp
 - **Em produção** (commit ba8a927a, deploy 06/12/2026; backup `db-20261206-1357-antes-whatsapp.sql.gz`). Conferido: migration 20261208000000, tabela `whatsapp_fila`, cron instalado e rodando sem erro, login 200, `/install` 404, `.env` do volume com as 3 variáveis (instância `mecanica-ssmotores`, ainda não criada: nasce ao conectar), Evolution responde de dentro do container.
 - **O que entrou:** aba Configurações > WhatsApp (conectar o número por QR code ou código, estado, desconectar; ligar cada mensagem e o número que recebe os avisos). Mensagens: link do orçamento sai sozinho ao gerar; "carro pronto" quando a OS entra na etapa Finalizada; aviso para a oficina quando o cliente aprova ou recusa pelo link. Fila com novas tentativas, cron a cada minuto, lista na OS. Migration `20261208000000_create_whatsapp_fila`. Novas variáveis `EVOLUTION_API_URL`, `EVOLUTION_API_KEY`, `EVOLUTION_INSTANCIA`.

@@ -1,17 +1,17 @@
 # STATUS
 
 ## 06/12/2026, branch master: mensagens automáticas por WhatsApp
-- **Pronto no código, commit local, sem push e sem deploy** (esperando ok).
+- **Em produção** (commit ba8a927a, deploy 06/12/2026; backup `db-20261206-1357-antes-whatsapp.sql.gz`). Conferido: migration 20261208000000, tabela `whatsapp_fila`, cron instalado e rodando sem erro, login 200, `/install` 404, `.env` do volume com as 3 variáveis (instância `mecanica-ssmotores`, ainda não criada: nasce ao conectar), Evolution responde de dentro do container.
 - **O que entrou:** aba Configurações > WhatsApp (conectar o número por QR code ou código, estado, desconectar; ligar cada mensagem e o número que recebe os avisos). Mensagens: link do orçamento sai sozinho ao gerar; "carro pronto" quando a OS entra na etapa Finalizada; aviso para a oficina quando o cliente aprova ou recusa pelo link. Fila com novas tentativas, cron a cada minuto, lista na OS. Migration `20261208000000_create_whatsapp_fila`. Novas variáveis `EVOLUTION_API_URL`, `EVOLUTION_API_KEY`, `EVOLUTION_INSTANCIA`.
 - **Testado:** PHPUnit 1792 ok (uma rodada teve 1 falha que não se repetiu em mais 5; não achei qual), PHPStan ok, php-cs-fixer ok, escape/inline-script/status ok, JS 208 ok. Cópia isolada com o banco de produção e a Evolution real: estado "Desconectado", QR code gerado, chaves salvas, link gerado entrou na fila, Finalizado enfileirou o "carro pronto", recusa pelo link enfileirou o aviso com o recado, cron com WhatsApp desconectado não gastou tentativa, lista na OS. Instância de teste apagada da Evolution, ambiente apagado.
 - **Não testado:** envio de verdade (precisa escanear o QR com um celular); código de pareamento contra a Evolution real (só no teste automático).
-- **Para ligar em produção:** pôr as três variáveis no `.env` do volume (chave copiada do serviço do Zuni; instância sugerida `mecanica-ssmotores`), deploy, conectar o WhatsApp da oficina e ligar as mensagens na aba.
+- **Falta (oficina):** conectar o WhatsApp da oficina em Configurações > WhatsApp e ligar as mensagens.
 - **Próximo:** mensalidade pelo Asaas (plano esperando ok).
 
 ## 06/12/2026: produção virou a instalação do primeiro cliente
 - Decisão: uma instalação por oficina por enquanto (SaaS depois). A instalação atual passa a ser da Retífica & Mecânica SS Motores.
-- Feito em produção: dados de teste apagados sem backup, a pedido (clientes, veículos, OS, checklist, histórico, logs, sessões; numeração zerada). Emitente cadastrado (nome, telefone, e-mail, logo em `uploads/`). Usuário Samuel criado como Administrador, com senha aleatória: Ricardo define a senha no painel.
-- Falta do cliente: CPF/CNPJ (veio com 12 dígitos), endereço, segundo usuário (nome e e-mail).
+- Feito em produção: dados de teste apagados sem backup, a pedido (clientes, veículos, OS, checklist, histórico, logs, sessões; numeração zerada). Emitente cadastrado (nome, telefone, e-mail, logo em `uploads/`). Usuário do dono criado como Administrador, com senha aleatória: Ricardo define a senha no painel.
+- CPF do dono gravado no emitente e no usuário dele. Falta do cliente: endereço, segundo usuário (nome e e-mail).
 - Próximo: ver a seção do WhatsApp acima.
 
 ## 06/12/2026, branch master: assinatura no link de aprovação

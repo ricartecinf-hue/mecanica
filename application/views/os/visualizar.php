@@ -109,6 +109,9 @@ $textos = [
         <?php if ($aprovacao_disponivel) { ?>
             <div data-os-parte="aprovacao"><?php $this->load->view('os/partes/aprovacao'); ?></div>
         <?php } ?>
+        <?php if (isset($mensagens_whatsapp)) { ?>
+            <div data-os-parte="whatsapp" class="empty:hidden"><?php $this->load->view('os/partes/whatsapp'); ?></div>
+        <?php } ?>
 
         <div class="grid gap-4 lg:grid-cols-3">
             <section class="<?= e($caixa) ?>" aria-labelledby="secao-dados">

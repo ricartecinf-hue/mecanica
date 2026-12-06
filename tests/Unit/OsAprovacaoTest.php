@@ -4,6 +4,7 @@ require_once APPPATH . 'models/Os_model.php';
 require_once APPPATH . 'models/Os_aprovacao_model.php';
 require_once APPPATH . 'controllers/Os.php';
 require_once APPPATH . 'controllers/Aprovacao.php';
+require_once APPPATH . 'database/migrations/20261208000000_create_whatsapp_fila.php';
 
 if (! function_exists('log_info')) {
     function log_info($task)
@@ -544,7 +545,7 @@ final class OsAprovacaoTest extends MaposTestCase
         $controller = $this->os($this->osModel(), ['idOs' => '1']);
         $controller->gerarAprovacao();
         $this->assertSame(200, $controller->output->status);
-        $this->assertSame(['aprovacao'], $controller->partes);
+        $this->assertSame(['aprovacao', 'whatsapp'], $controller->partes);
         $this->assertSame(['eOs'], $controller->permission->pedidas);
         $link = $this->aprovacoes()->atual(1);
         $this->assertSame('pendente', $link->situacao);
@@ -688,5 +689,47 @@ final class OsAprovacaoTest extends MaposTestCase
         $this->assertStringContainsString('Cliente, pela área do cliente · 04/12/2026', $html, 'Linha antiga, sem origem.');
         $this->assertStringContainsString('Usuário removido · 04/12/2026', $html);
         $this->assertStringNotContainsString('área do cliente pela', $html);
+    }
+
+    // --- WhatsApp automático (Mecanica) ----------------------------------
+
+    public function testComWhatsAppLigadoOLinkEOAvisoVaoParaAFila(): void
+    {
+        $this->criarBanco();
+        $this->db->query('CREATE TABLE configuracoes (idConfig INTEGER PRIMARY KEY AUTOINCREMENT, config VARCHAR(20), valor TEXT)');
+        $this->db->query('CREATE TABLE clientes (idClientes INTEGER PRIMARY KEY AUTOINCREMENT, nomeCliente TEXT, celular TEXT, telefone TEXT)');
+        $migration = new Migration_create_whatsapp_fila();
+        $migration->db = $this->db;
+        $migration->up();
+        foreach (['whats_auto_orcamento' => '1', 'whats_aviso_oficina' => '1', 'whats_numero_oficina' => '(54) 9900-0626'] as $chave => $valor) {
+            $this->db->insert('configuracoes', ['config' => $chave, 'valor' => $valor]);
+        }
+        $env = ['EVOLUTION_API_URL' => 'https://evo.test', 'EVOLUTION_API_KEY' => 'chave', 'EVOLUTION_INSTANCIA' => 'mecanica'];
+        $_ENV += $env;
+
+        try {
+            $model = $this->osModel();
+            $this->db->query("UPDATE os SET nomeCliente = 'Ana Souza' WHERE idOs = 1");
+            $controller = $this->os($model, ['idOs' => '1']);
+            $controller->gerarAprovacao();
+            $this->assertSame(['aprovacao', 'whatsapp'], $controller->partes);
+            $this->assertStringContainsString('não tem celular válido', json_decode($controller->output->corpo, true)['message'], 'A OS do teste não tem celular.');
+
+            $token = $this->link(1);
+            $pagina = $this->pagina($model, ['token' => $token, 'decisao' => 'recusar', 'observacao' => 'Caro'], 'post');
+            $pagina->responder();
+        } finally {
+            foreach (array_keys($env) as $chave) {
+                unset($_ENV[$chave]);
+            }
+        }
+
+        $fila = $this->db->order_by('id', 'asc')->get('whatsapp_fila')->result();
+        $this->assertSame(['orcamento', 'aviso'], array_column($fila, 'tipo'));
+        $this->assertSame('erro', $fila[0]->situacao);
+        $this->assertStringContainsString('Olá Ana! O orçamento da OS #1 está pronto.', $fila[0]->texto);
+        $this->assertSame('pendente', $fila[1]->situacao);
+        $this->assertSame('555499000626', $fila[1]->numero);
+        $this->assertSame("Ana Souza recusou o orçamento da OS #1 (R$ 315,00).\n\nRecado: Caro\n\nhttp://mapos.test/index.php/os/visualizar/1", $fila[1]->texto);
     }
 }

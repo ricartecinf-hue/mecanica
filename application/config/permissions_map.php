@@ -125,6 +125,13 @@ $config['permissions_map'] = [
         'atualizarMapos' => 'cSistema',
     ],
 
+    // Configurações > WhatsApp (Mecanica): conexão das mensagens automáticas.
+    'Whatsapp' => [
+        'status' => 'cSistema',
+        'conectar' => 'cSistema',
+        'desconectar' => 'cSistema',
+    ],
+
     // Configurações > Status da OS.
     'Os_status' => [
         'index' => 'cSistema',

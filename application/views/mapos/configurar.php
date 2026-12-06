@@ -17,11 +17,13 @@
  * @var array<string, string> $erros
  * @var bool                  $pode_backup
  * @var string                $tema_pessoal  modo · cor que a pessoa logada usa (só informativo)
+ * @var bool                  $whatsapp_configurado  Evolution API no .env (aba WhatsApp)
  */
+$whatsapp_configurado ??= false;
 $erroGeral = $erros['_geral'] ?? null;
 $errosDeCampo = array_diff_key($erros, ['_geral' => true]);
 $caixa = 'rounded-xl border border-border bg-surface p-4 sm:p-6';
-$icones = ['geral' => 'settings', 'os' => 'wrench', 'vendas' => 'shopping-cart', 'financeiro' => 'circle-dollar-sign', 'email' => 'mail', 'pagamentos' => 'banknote', 'api' => 'key-round', 'sistema' => 'download'];
+$icones = ['geral' => 'settings', 'os' => 'wrench', 'vendas' => 'shopping-cart', 'financeiro' => 'circle-dollar-sign', 'email' => 'mail', 'pagamentos' => 'banknote', 'whatsapp' => 'message-circle', 'api' => 'key-round', 'sistema' => 'download'];
 $curtos = ['os' => 'OS', 'vendas' => 'Vendas', 'pagamentos' => 'Gateways', 'sistema' => 'Atualizar'];
 
 $abas = [];
@@ -74,6 +76,51 @@ foreach ($campos as $nome => $def) {
         <?= component('alert', ['variant' => 'danger', 'message' => $erroGeral]) ?>
     <?php } elseif ($errosDeCampo !== []) { ?>
         <?= component('alert', ['variant' => 'danger', 'message' => count($errosDeCampo) === 1 ? 'Confira o campo destacado.' : 'Confira os ' . count($errosDeCampo) . ' campos destacados.']) ?>
+    <?php } ?>
+
+    <?php if ($aba === 'whatsapp') { ?>
+        <section class="<?= e($caixa) ?>" aria-labelledby="secao-whats-conexao">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="secao-whats-conexao" class="text-heading-sm text-text">Número da oficina</h2>
+            </div>
+            <?php if (! $whatsapp_configurado) { ?>
+                <p class="mt-2 text-body-md text-muted">O servidor do WhatsApp ainda não foi configurado nesta instalação. Fale com o suporte para ligar as mensagens automáticas.</p>
+            <?php } else { ?>
+                <div class="mt-2 flex flex-col gap-4" <?= js_module('configuracoes/whatsapp') ?>
+                    data-url-status="<?= e(site_url('whatsapp/status')) ?>"
+                    data-url-conectar="<?= e(site_url('whatsapp/conectar')) ?>"
+                    data-url-desconectar="<?= e(site_url('whatsapp/desconectar')) ?>">
+                    <p class="text-body-md text-text" data-whats-estado role="status">Verificando a conexão…</p>
+
+                    <div class="flex flex-col gap-4" data-whats-conectar hidden>
+                        <p class="text-caption text-muted">As mensagens saem do WhatsApp conectado aqui. Use um número da oficina.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <?= component('button', ['label' => 'Conectar com QR code', 'icon' => 'message-circle', 'variant' => 'outline', 'attrs' => ['data-whats-qr-pedir' => '', 'data-rotulo-carregando' => 'Gerando…']]) ?>
+                        </div>
+                        <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
+                            <div class="min-w-0 sm:w-72">
+                                <?= component('input', ['name' => 'numero', 'id' => 'whats-numero', 'label' => 'Ou conecte por código', 'type' => 'tel', 'placeholder' => '(54) 99999-9999', 'attrs' => ['data-mascara' => 'telefone', 'inputmode' => 'tel', 'autocomplete' => 'off']]) ?>
+                            </div>
+                            <?= component('button', ['label' => 'Receber código', 'variant' => 'ghost', 'attrs' => ['data-whats-codigo-pedir' => '', 'data-rotulo-carregando' => 'Gerando…']]) ?>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-start gap-2" data-whats-qr hidden>
+                        <img alt="QR code para conectar o WhatsApp" width="240" height="240" class="size-60 rounded-md border border-border bg-field" data-whats-qr-img>
+                        <p class="text-caption text-muted">No celular: WhatsApp &gt; Aparelhos conectados &gt; Conectar um aparelho, e aponte para o código.</p>
+                    </div>
+                    <div class="flex flex-col items-start gap-1" data-whats-codigo hidden>
+                        <p class="font-mono text-heading-lg tracking-widest text-text" data-whats-codigo-texto></p>
+                        <p class="text-caption text-muted">No celular: WhatsApp &gt; Aparelhos conectados &gt; Conectar um aparelho &gt; Conectar com número de telefone, e digite o código.</p>
+                    </div>
+
+                    <div data-whats-desconectar hidden>
+                        <?= component('button', ['label' => 'Desconectar', 'icon' => 'x', 'variant' => 'ghost', 'attrs' => ['data-modal-abrir' => 'whats-desconectar']]) ?>
+                    </div>
+                    <?= component('modal-confirm', ['id' => 'whats-desconectar', 'title' => 'Desconectar o WhatsApp?', 'message' => 'As mensagens automáticas param até conectar de novo.', 'confirm_label' => 'Desconectar', 'icon' => 'x', 'confirm_attrs' => ['data-whats-desconectar-confirmar' => '']]) ?>
+                </div>
+            <?php } ?>
+        </section>
     <?php } ?>
 
     <?php if ($aba === 'sistema') { ?>

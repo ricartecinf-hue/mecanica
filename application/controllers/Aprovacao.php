@@ -101,10 +101,28 @@ class Aprovacao extends CI_Controller
                     $this->os_model->registrarStatus((int) $os->idOs, (int) $os->status_id, $novo, null, 'link');
                 }
             }
+
+            if ($gravou) {
+                $this->avisarOficina($os, $situacao === 'aprovou', $observacao, (float) $totais['total']);
+            }
         }
 
         // Depois do POST, a página do link mostra a resposta (ou que não vale mais).
         $this->voltar('orcamento/' . $token);
+    }
+
+    /** Mecanica: com o aviso ligado, a oficina recebe a resposta no WhatsApp. */
+    protected function avisarOficina(object $os, bool $aprovou, string $observacao, float $total): void
+    {
+        require_once __DIR__ . '/../models/Whatsapp_model.php';
+        $whatsapp = new Whatsapp_model($this->os_model->db);
+        if (! $whatsapp->pode('aviso')) {
+            return;
+        }
+
+        $idOs = (int) $os->idOs;
+        $texto = whatsappTextoAviso($aprovou, (string) $os->nomeCliente, $idOs, dinheiro($total), $observacao, site_url('os/visualizar/' . $idOs));
+        $whatsapp->enfileirar($idOs, 'aviso', $whatsapp->configuracao()['whats_numero_oficina'] ?? null, $texto);
     }
 
     /** O orçamento do link pendente, com o aviso da assinatura, se houver. */

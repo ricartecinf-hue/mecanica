@@ -16,6 +16,7 @@ if (! defined('CONFIG_ABAS')) {
         'financeiro' => 'Financeiro',
         'email' => 'E-mail',
         'pagamentos' => 'Pagamentos',
+        'whatsapp' => 'WhatsApp',
         'api' => 'API',
         'sistema' => 'Atualizações',
     ]);
@@ -114,6 +115,14 @@ if (! function_exists('configuracaoCampos')) {
                 'PAYMENT_GATEWAYS_ASAAS_CREDENTIAIS_API_KEY' => ['destino' => 'env', 'tipo' => 'segredo', 'rotulo' => 'Chave da API', 'max' => 255],
                 'PAYMENT_GATEWAYS_ASAAS_BOLETO_EXPIRATION' => ['destino' => 'env', 'tipo' => 'opcao', 'rotulo' => 'Vencimento do boleto', 'opcoes' => configuracaoDiasDeBoleto()],
             ],
+            // Mecanica: mensagens automáticas (whatsapp_helper.php). A
+            // conexão do número fica na própria aba (controller Whatsapp).
+            'whatsapp' => [
+                'whats_auto_orcamento' => ['destino' => 'config', 'tipo' => 'sim_nao', 'rotulo' => 'Mandar o link do orçamento sozinho', 'grupo' => 'Mensagens para o cliente', 'ajuda' => 'Ao gerar o link de aprovação na OS, ele vai para o celular do cliente.'],
+                'whats_auto_pronto' => ['destino' => 'config', 'tipo' => 'sim_nao', 'rotulo' => 'Avisar que o carro está pronto', 'ajuda' => 'Quando a OS passa para um status da etapa Finalizada.'],
+                'whats_aviso_oficina' => ['destino' => 'config', 'tipo' => 'sim_nao', 'rotulo' => 'Avisar quando o cliente aprovar ou recusar o orçamento', 'grupo' => 'Avisos para a oficina'],
+                'whats_numero_oficina' => ['destino' => 'config', 'tipo' => 'texto', 'rotulo' => 'WhatsApp que recebe os avisos', 'max' => 20, 'ajuda' => 'Com DDD. Pode ser o celular do dono ou do balcão.'],
+            ],
             'api' => [
                 'API_ENABLED' => ['destino' => 'env', 'tipo' => 'bool_env', 'rotulo' => 'API ligada', 'ajuda' => 'Usada pelo aplicativo do Map-OS.'],
                 'API_TOKEN_EXPIRE_TIME' => ['destino' => 'env', 'tipo' => 'opcao', 'rotulo' => 'Validade do token de acesso', 'opcoes' => ['300' => '5 minutos', '900' => '15 minutos', '1800' => '30 minutos', '3600' => '1 hora'], 'padrao' => '900', 'ajuda' => 'Quando vence, o aplicativo renova sozinho com o refresh token. Mais curto é mais seguro.'],
@@ -203,6 +212,13 @@ if (! function_exists('configuracaoDadosDoFormulario')) {
 
         if ($aba === 'financeiro' && ($config['pix_key'] ?? '') !== '' && ! isset($erros['pix_key']) && function_exists('valid_pix_key') && ! valid_pix_key($config['pix_key'])) {
             $erros['pix_key'] = 'Chave PIX inválida. Use CPF, CNPJ, e-mail, telefone com DDD ou a chave aleatória.';
+        }
+
+        if ($aba === 'whatsapp' && ($config['whats_numero_oficina'] ?? '') !== '' && ! isset($erros['whats_numero_oficina']) && function_exists('whatsappNumero') && whatsappNumero($config['whats_numero_oficina']) === null) {
+            $erros['whats_numero_oficina'] = 'Número inválido. Use DDD + número, ex.: (54) 99999-9999.';
+        }
+        if ($aba === 'whatsapp' && ($config['whats_aviso_oficina'] ?? '0') === '1' && ($config['whats_numero_oficina'] ?? '') === '' && ! isset($erros['whats_numero_oficina'])) {
+            $erros['whats_numero_oficina'] = 'Informe o número para receber os avisos.';
         }
 
         return [$config, $env, $erros];

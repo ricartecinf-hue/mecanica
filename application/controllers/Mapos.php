@@ -820,7 +820,7 @@ class Mapos extends MY_Controller
             redirect(base_url());
         }
 
-        $this->load->helper(['configuracoes', 'os']);
+        $this->load->helper(['configuracoes', 'os', 'whatsapp']);
         $aba = listagemFiltros(['aba' => array_keys(CONFIG_ABAS)], $this->input->get())['aba'] ?? 'geral';
         $erros = [];
 
@@ -849,6 +849,7 @@ class Mapos extends MY_Controller
         $this->data['pode_backup'] = $this->permite('cBackup');
         $this->data['tema_pessoal'] = configuracaoTemaPessoal($this->data['configuration']);
         $this->data['api_qr'] = $aba === 'api' ? configuracaoQrDaApi(site_url('api/v2')) : null;
+        $this->data['whatsapp_configurado'] = whatsappEvolution($_ENV) !== null;
         $this->data['view'] = 'mapos/configurar';
 
         return $this->layout();

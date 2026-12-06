@@ -9,6 +9,8 @@ class Os extends MY_Controller
     /** Link de aprovação recém-gerado (só nesta resposta: o banco guarda o hash). */
     private ?string $aprovacaoLinkNovo = null;
 
+    private ?Whatsapp_model $whatsappModel = null;
+
     /**
      * Filtros da listagem, na query string (listagemFiltros()). status aceita
      * um grupo do painel (andamento, orcamento), o id de um status ou o nome
@@ -30,7 +32,7 @@ class Os extends MY_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->helper(['form', 'os', 'painel', 'veiculos']);
+        $this->load->helper(['form', 'os', 'painel', 'veiculos', 'whatsapp']);
         $this->load->model('os_model');
         $this->load->model('veiculos_model');
         $this->load->model('os_aprovacao_model');
@@ -409,6 +411,7 @@ class Os extends MY_Controller
             'aprovacao_disponivel' => $this->os_aprovacao_model->disponivel(),
             'aprovacao' => $this->os_aprovacao_model->atual($idOs),
             'aprovacao_link' => $this->aprovacaoLinkNovo,
+            'mensagens_whatsapp' => $this->whatsapp()->daOs($idOs),
             'status_ao_faturar' => osStatusPorId(osStatusFaturarId($configuracao['os_status_faturar'] ?? null))->nome ?? '',
             'historico_disponivel' => $this->os_model->historicoDisponivel(),
             'cobranca' => $cobrancas[0] ?? null,
@@ -433,6 +436,14 @@ class Os extends MY_Controller
                 'ver_cliente' => $this->permite('vCliente'),
             ],
         ];
+    }
+
+    /** Fila do WhatsApp (Mecanica), no mesmo banco da OS. */
+    protected function whatsapp(): Whatsapp_model
+    {
+        require_once __DIR__ . '/../models/Whatsapp_model.php';
+
+        return $this->whatsappModel ??= new Whatsapp_model($this->os_model->db);
     }
 
     /**
@@ -1102,7 +1113,7 @@ class Os extends MY_Controller
             'anexo' => ['abas', 'anexos'],
             'anotacao' => ['abas', 'anotacoes'],
             'checklist' => ['abas', 'checklist'],
-            'aprovacao' => ['aprovacao'],
+            'aprovacao' => ['aprovacao', 'whatsapp'],
             'desconto' => ['totais', 'desconto', 'pix'],
             default => throw new InvalidArgumentException("Tipo de trecho desconhecido: {$tipo}"),
         };
@@ -1545,7 +1556,16 @@ class Os extends MY_Controller
 
         $this->aprovacaoLinkNovo = site_url('orcamento/' . $token);
         log_info('Gerou link de aprovação do orçamento. ID (OS): ' . $idOs);
-        $this->responderTrechos($idOs, 'aprovacao', 'Link criado. Mande para o cliente.');
+
+        // Mecanica: com a mensagem ligada, o link sai sozinho pelo WhatsApp.
+        $aviso = 'Link criado. Mande para o cliente.';
+        $whatsapp = $this->whatsapp();
+        if ($whatsapp->pode('orcamento')) {
+            $telefone = ($os->celular_cliente ?? '') ?: ($os->telefone_cliente ?? null);
+            $whatsapp->enfileirar($idOs, 'orcamento', $telefone, aprovacaoTextoWhatsApp((string) $os->nomeCliente, $idOs, $this->aprovacaoLinkNovo, $whatsapp->nomeDaOficina()));
+            $aviso = whatsappNumero($telefone) !== null ? 'Link criado. Vai sair no WhatsApp do cliente em instantes.' : 'Link criado, mas o cliente não tem celular válido: copie e mande você.';
+        }
+        $this->responderTrechos($idOs, 'aprovacao', $aviso);
     }
 
     public function adicionarAnotacao()

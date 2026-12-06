@@ -614,6 +614,11 @@ class Os_model extends CI_Model
             'data_hora' => date('Y-m-d H:i:s'),
             'origem' => array_key_exists($origem, OS_HISTORICO_ORIGENS) ? $origem : 'painel',
         ]);
+
+        // Mecanica: OS que chega na etapa Finalizada avisa o cliente pelo
+        // WhatsApp, se a mensagem estiver ligada (Configurações > WhatsApp).
+        require_once __DIR__ . '/Whatsapp_model.php';
+        (new Whatsapp_model($this->db))->aoMudarStatus($idOs, $anterior, $novo);
     }
 
     /** Última mudança de status da OS (linha de os_historico), ou null. */

@@ -7,7 +7,8 @@ if (! defined('BASEPATH')) {
 /**
  * Página pública do orçamento (Mecanica, etapa 4): o cliente abre o link
  * mandado pela oficina (orcamento/<token>), vê serviços, peças, total e os
- * itens da revisão que pedem atenção, e aprova ou recusa.
+ * itens da revisão que pedem atenção, e aprova (assinando com o dedo) ou
+ * recusa.
  *
  * Não estende MY_Controller: o cliente não tem login. Quem abre a página é
  * quem tem o token (64 caracteres aleatórios; o banco guarda só o hash).
@@ -36,7 +37,7 @@ class Aprovacao extends CI_Controller
         $this->cabecalhos();
         [$link, $os] = $this->linkEOs($token);
 
-        $dados = ['emitente' => $this->mapos_model->getEmitente(), 'nome_sistema' => (string) ($this->config->item('app_name') ?: 'Mecanica')];
+        $dados = $this->dadosDaPagina();
 
         if ($link === null) {
             $this->output->set_status_header(404);
@@ -53,18 +54,7 @@ class Aprovacao extends CI_Controller
             return;
         }
 
-        $idOs = (int) $os->idOs;
-        $checklist = $this->os_model->getChecklist($idOs);
-        $this->load->view('aprovacao/ver', $dados + [
-            'estado' => 'pendente',
-            'link' => $link,
-            'token' => (string) $token,
-            'os' => $os,
-            'produtos' => $this->os_model->getProdutos($idOs),
-            'servicos' => $this->os_model->getServicos($idOs),
-            'totais' => $this->os_model->totais($os),
-            'revisao' => array_filter(checklistItens($checklist->itens ?? null), static fn (array $item) => in_array($item['estado'], ['trocar', 'atencao'], true)),
-        ]);
+        $this->mostrarOrcamento($link, $os, (string) $token);
     }
 
     public function responder()
@@ -87,9 +77,22 @@ class Aprovacao extends CI_Controller
         }
 
         if (aprovacaoSituacao($link) === 'pendente' && ! osFechada($os)) {
+            $observacao = aprovacaoObservacao($this->input->post('observacao'));
+            $assinatura = null;
+            if ($decisao === 'aprovar') {
+                // Aprovar pede a assinatura feita no quadro; sem ela, a página volta com o aviso.
+                $assinatura = checklistAssinatura($this->input->post('assinatura'));
+                if (! is_string($assinatura)) {
+                    $this->output->set_status_header(422);
+                    $this->mostrarOrcamento($link, $os, (string) $token, $assinatura === false ? 'A assinatura não chegou certa. Limpe o quadro e assine de novo.' : 'Assine no quadro para aprovar.', $observacao);
+
+                    return;
+                }
+            }
+
             $totais = $this->os_model->totais($os);
             $situacao = $decisao === 'aprovar' ? 'aprovou' : 'recusou';
-            $gravou = $this->os_aprovacao_model->responder((int) $link->id, $situacao, (string) $this->input->ip_address(), aprovacaoObservacao($this->input->post('observacao')), (float) $totais['total']);
+            $gravou = $this->os_aprovacao_model->responder((int) $link->id, $situacao, (string) $this->input->ip_address(), $observacao, (float) $totais['total'], $assinatura);
 
             if ($gravou && $situacao === 'aprovou' && aprovacaoMudaStatus(osEtapa($os))) {
                 $novo = osStatusAprovarId($this->configuracao('os_status_aprovado'));
@@ -102,6 +105,30 @@ class Aprovacao extends CI_Controller
 
         // Depois do POST, a página do link mostra a resposta (ou que não vale mais).
         $this->voltar('orcamento/' . $token);
+    }
+
+    /** O orçamento do link pendente, com o aviso da assinatura, se houver. */
+    private function mostrarOrcamento(object $link, object $os, string $token, ?string $erro = null, string $observacao = ''): void
+    {
+        $idOs = (int) $os->idOs;
+        $checklist = $this->os_model->getChecklist($idOs);
+        $this->load->view('aprovacao/ver', $this->dadosDaPagina() + [
+            'estado' => 'pendente',
+            'link' => $link,
+            'token' => $token,
+            'os' => $os,
+            'produtos' => $this->os_model->getProdutos($idOs),
+            'servicos' => $this->os_model->getServicos($idOs),
+            'totais' => $this->os_model->totais($os),
+            'revisao' => array_filter(checklistItens($checklist->itens ?? null), static fn (array $item) => in_array($item['estado'], ['trocar', 'atencao'], true)),
+            'erro' => $erro,
+            'observacao' => $observacao,
+        ]);
+    }
+
+    private function dadosDaPagina(): array
+    {
+        return ['emitente' => $this->mapos_model->getEmitente(), 'nome_sistema' => (string) ($this->config->item('app_name') ?: 'Mecanica')];
     }
 
     protected function naoEncontrado(): void

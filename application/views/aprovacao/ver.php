@@ -3,7 +3,9 @@
  * Página pública do orçamento (Mecanica, etapa 4; controller Aprovacao).
  * Feita para o celular do cliente: dados da oficina, a OS com o veículo,
  * serviços, peças, total, os itens da revisão que pedem atenção e os botões
- * Aprovar e Recusar. Sem JavaScript: o formulário é um POST comum.
+ * Aprovar e Recusar. O formulário é um POST comum; aprovar pede a
+ * assinatura do cliente no quadro (módulo aprovacao/assinar, que reaproveita
+ * os/assinatura). Sem a assinatura o servidor volta a página com $erro.
  *
  * Estados: pendente (mostra o orçamento), aprovado e recusado (só a
  * resposta e a data), indisponivel (vencido, substituído ou OS fechada) e
@@ -19,6 +21,8 @@
  * @var list<object> $servicos
  * @var array       $totais
  * @var array<string, array{estado: string, obs: string}> $revisao
+ * @var string|null $erro
+ * @var string      $observacao
  */
 $oficina = trim((string) ($emitente->nome ?? '')) ?: $nome_sistema;
 $caixa = 'rounded-xl border border-border bg-surface p-4 sm:p-6';
@@ -28,6 +32,8 @@ $mensagens = [
     'indisponivel' => ['triangle-alert', 'Este link não vale mais', 'O orçamento venceu ou foi atualizado. Peça um link novo para a oficina.'],
     'invalido' => ['search-x', 'Link não encontrado', 'Confira se o endereço chegou inteiro ou peça um link novo para a oficina.'],
 ];
+$erro ??= null;
+$observacao ??= '';
 $titulo = $estado === 'pendente' ? 'Orçamento da OS #' . (int) $os->idOs : $mensagens[$estado][1];
 $itens = static fn (array $lista, string $nome) => array_map(static fn (object $item) => [
     'nome' => (string) ($item->{$nome} ?? ''),
@@ -44,6 +50,7 @@ $itens = static fn (array $lista, string $nome) => array_map(static fn (object $
     <title><?= e($titulo . ' — ' . $oficina) ?></title>
     <link rel="icon" type="image/png" href="<?= e(base_url('assets/img/favicon.png')) ?>">
     <link rel="stylesheet" href="<?= e(assetUrl('assets/dist/app.css')) ?>">
+    <script type="module" src="<?= e(assetUrl('assets/js/app.js')) ?>"></script>
 </head>
 <body class="min-h-screen bg-bg font-sans text-text antialiased">
     <header class="bg-canvas-dark text-on-dark">
@@ -124,15 +131,26 @@ $itens = static fn (array $lista, string $nome) => array_map(static fn (object $
                 </section>
             <?php } ?>
 
-            <form method="post" action="<?= e(site_url('aprovacao/responder')) ?>" class="<?= e($caixa) ?> flex flex-col gap-4">
+            <form method="post" action="<?= e(site_url('aprovacao/responder')) ?>" class="<?= e($caixa) ?> flex flex-col gap-4" <?= js_module('aprovacao/assinar') ?>>
                 <input type="hidden" name="token" value="<?= e($token) ?>">
                 <?= component('textarea', [
                     'name' => 'observacao',
                     'id' => 'aprovacao-observacao',
                     'label' => 'Quer deixar algum recado? (opcional)',
                     'rows' => 2,
+                    'value' => $observacao,
                     'attrs' => ['maxlength' => (string) OS_APROVACAO_OBS_MAX],
                 ]) ?>
+                <div data-assinatura-area>
+                    <p class="text-label-md text-text">Sua assinatura</p>
+                    <p id="aprovacao-assinatura-ajuda" class="text-caption text-muted">Para aprovar, assine com o dedo no quadro abaixo.</p>
+                    <input type="hidden" name="assinatura" value="" data-assinatura-valor>
+                    <canvas class="mt-2 block h-44 w-full touch-none rounded-sm border border-input bg-field" aria-label="Quadro da assinatura" aria-describedby="aprovacao-assinatura-ajuda aprovacao-assinatura-erro" role="img" data-assinatura-quadro></canvas>
+                    <p id="aprovacao-assinatura-erro" class="mt-1 text-caption text-danger-ink" role="alert" data-assinatura-erro<?= $erro === null ? ' hidden' : '' ?>><?= e($erro ?? '') ?></p>
+                    <div class="mt-1 flex justify-end">
+                        <?= component('button', ['label' => 'Limpar', 'icon' => 'eraser', 'variant' => 'ghost', 'size' => 'sm', 'attrs' => ['data-assinatura-apagar' => true]]) ?>
+                    </div>
+                </div>
                 <div class="flex flex-col gap-2 sm:flex-row-reverse">
                     <?= component('button', ['label' => 'Aprovar orçamento', 'icon' => 'check', 'type' => 'submit', 'class' => 'w-full sm:w-auto', 'name' => 'decisao', 'value' => 'aprovar']) ?>
                     <?= component('button', ['label' => 'Recusar', 'variant' => 'outline', 'type' => 'submit', 'class' => 'w-full sm:w-auto', 'name' => 'decisao', 'value' => 'recusar']) ?>

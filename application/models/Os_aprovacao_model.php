@@ -55,17 +55,22 @@ class Os_aprovacao_model extends CI_Model
 
     /**
      * Grava a resposta do cliente. Só um link ainda pendente muda: duas
-     * respostas ao mesmo tempo não passam as duas.
+     * respostas ao mesmo tempo não passam as duas. A assinatura (PNG já
+     * conferido por checklistAssinatura()) vem só na aprovação.
      */
-    public function responder(int $id, string $situacao, string $ip, string $observacao, float $total): bool
+    public function responder(int $id, string $situacao, string $ip, string $observacao, float $total, ?string $assinatura = null): bool
     {
-        $this->db->where('id', $id)->where('situacao', 'pendente')->update('os_aprovacao', [
+        $dados = [
             'situacao' => $situacao,
             'respondido_em' => date('Y-m-d H:i:s'),
             'ip' => mb_substr($ip, 0, 45),
             'observacao' => $observacao === '' ? null : $observacao,
             'total' => round($total, 2),
-        ]);
+        ];
+        if ($assinatura !== null) {
+            $dados['assinatura'] = $assinatura;
+        }
+        $this->db->where('id', $id)->where('situacao', 'pendente')->update('os_aprovacao', $dados);
 
         return $this->db->affected_rows() === 1;
     }

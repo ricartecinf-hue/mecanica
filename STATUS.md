@@ -1,5 +1,12 @@
 # STATUS
 
+## 06/12/2026, branch master: assinatura no link de aprovação
+- **Pronto e commitado local, sem push.** Falta ok do Ricardo para backup + push + deploy.
+- **O que entrou:** na página pública do orçamento, quadro "Sua assinatura": aprovar só vai com o quadro assinado (o navegador avisa e o servidor confere de novo, voltando a página com o aviso e o recado preservado); recusar não pede. A assinatura fica em `os_aprovacao.assinatura` e aparece no quadro "Aprovação do orçamento" da OS. Migration `20261207000000_add_assinatura_os_aprovacao` (limpa o cache de tabelas para rodar junto com a da etapa 4).
+- **Testado:** PHPUnit 1768 ok, PHPStan ok, php-cs-fixer ok, escape/inline-script/status ok, JS 207 ok. Cópia isolada com o banco de produção (backup de antes da etapa 4, as duas migrations juntas): aprovar sem assinar bloqueia com aviso, assinar e aprovar grava, OS virou Aprovado, histórico "Cliente no link de aprovação", assinatura no quadro da OS. Ambiente apagado.
+- **Não testado:** celular de verdade (toque); assinatura na impressão da OS (não entrou: a impressão segue com a do checklist).
+- **Próximo:** deploy com ok; depois plano das mensagens automáticas por WhatsApp.
+
 ## 04/12/2026, branch master: etapa 4
 - **Etapa 4 (orçamento aprovado por link): em produção** (commit 7e5131da, deploy 04/12/2026; backup `db-20261204-1420-antes-etapa4.sql.gz`). Conferido: migration 20261206000000, tabela `os_aprovacao`, `os_status_aprovado`=4, login 200, `/install` 404, link inválido 404.
 - **O que entrou:** no resumo da OS, quadro "Aprovação do orçamento" com "Gerar link de aprovação" (link único de 15 dias, copiar e mandar no WhatsApp; o banco guarda só o hash). Página pública `orcamento/{token}` sem login: serviços, peças, total, laudo e itens do checklist em Atenção/Trocar, com Aprovar/Recusar e recado. Aprovar muda a OS (só em Orçamento ou Aberta) para o status de Configurações > Status da OS ("Status ao aprovar pelo link", padrão Aprovado) e grava no histórico "Cliente no link de aprovação". Link respondido, vencido, substituído ou de OS fechada não mostra a OS. Migration `20261206000000_create_os_aprovacao`. Corrigido também o autor repetido na linha do tempo ("Cliente, pela área do cliente pela área do cliente").

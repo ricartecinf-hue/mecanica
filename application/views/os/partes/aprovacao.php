@@ -2,7 +2,7 @@
 /**
  * Aprovação do orçamento pelo link (Mecanica, etapa 4), no resumo da OS:
  * a situação do último link (aguardando, aprovado, recusado, vencido), a
- * resposta do cliente e o botão que gera um link novo. O link inteiro só
+ * resposta do cliente (com a assinatura, se aprovou) e o botão que gera um link novo. O link inteiro só
  * aparece logo depois de gerado ($aprovacao_link), com copiar e WhatsApp.
  * Volta renderizado por os/gerarAprovacao.
  *
@@ -51,6 +51,9 @@ if ($situacao === null && ! $pode['editar']) {
         <p class="mt-2 text-body-md text-text"><?= e(($situacao === 'aprovou' ? 'O cliente aprovou' : 'O cliente recusou') . ' em ' . $quando($aprovacao->respondido_em) . ($aprovacao->total !== null ? ', no valor de ' . dinheiro($aprovacao->total) : '') . '.') ?></p>
         <?php if (trim((string) $aprovacao->observacao) !== '') { ?>
             <p class="mt-1 text-body-md whitespace-pre-line [overflow-wrap:anywhere] text-muted"><?= e('Recado: ' . $aprovacao->observacao) ?></p>
+        <?php } ?>
+        <?php if (trim((string) ($aprovacao->assinatura ?? '')) !== '') { ?>
+            <img src="<?= e($aprovacao->assinatura) ?>" alt="Assinatura do cliente na aprovação" class="mt-2 h-24 w-auto max-w-full rounded-sm border border-border bg-field">
         <?php } ?>
         <p class="mt-1 text-caption text-muted"><?= e('IP: ' . $aprovacao->ip) ?></p>
     <?php } elseif ($situacao === 'expirado') { ?>

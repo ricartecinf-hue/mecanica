@@ -97,7 +97,7 @@ final class OsAprovacaoTest extends MaposTestCase
         $this->db->query('CREATE TABLE os_historico (idHistorico INTEGER PRIMARY KEY AUTOINCREMENT, os_id INTEGER, status_anterior_id INTEGER, status_novo_id INTEGER, usuarios_id INTEGER, data_hora TEXT, origem TEXT)');
         $this->db->query('CREATE TABLE os_aprovacao (id INTEGER PRIMARY KEY AUTOINCREMENT, os_id INTEGER NOT NULL, token_hash CHAR(64) NOT NULL UNIQUE,
             situacao VARCHAR(10) NOT NULL DEFAULT \'pendente\', criado_em DATETIME NOT NULL, expira_em DATETIME NOT NULL, usuarios_id INTEGER,
-            respondido_em DATETIME, ip VARCHAR(45), observacao TEXT, total DECIMAL(10,2))');
+            respondido_em DATETIME, ip VARCHAR(45), observacao TEXT, total DECIMAL(10,2), assinatura TEXT)');
         // OS 1 em orçamento, 2 em andamento, 3 faturada.
         $this->db->query('INSERT INTO os (clientes_id, status_id, nomeCliente) VALUES (1, ?, ?), (1, ?, ?), (1, ?, ?)', [
             OsStatusTabela::id('Orçamento'), 'Ana', OsStatusTabela::id('Em Andamento'), 'Ana', OsStatusTabela::id('Faturado'), 'Ana',
@@ -342,7 +342,7 @@ final class OsAprovacaoTest extends MaposTestCase
         $this->criarBanco();
         $token = $this->link(1);
 
-        $pagina = $this->pagina($this->osModel(), ['token' => $token, 'decisao' => 'aprovar', 'observacao' => ' Pode fazer '], 'post');
+        $pagina = $this->pagina($this->osModel(), ['token' => $token, 'decisao' => 'aprovar', 'observacao' => ' Pode fazer ', 'assinatura' => $this->assinatura()], 'post');
         $pagina->responder();
 
         $this->assertSame('orcamento/' . $token, $pagina->voltouPara);
@@ -354,6 +354,7 @@ final class OsAprovacaoTest extends MaposTestCase
         $this->assertSame('aprovou', $link->situacao);
         $this->assertSame('Pode fazer', $link->observacao);
         $this->assertSame('200.1.2.3', $link->ip);
+        $this->assertSame($this->assinatura(), $link->assinatura);
 
         // A página agora mostra só a resposta.
         $depois = $this->pagina($this->osModel());
@@ -378,13 +379,40 @@ final class OsAprovacaoTest extends MaposTestCase
         $pagina = $this->pagina($this->osModel(), ['token' => $recusa, 'decisao' => 'recusar'], 'post');
         $pagina->responder();
         $this->assertSame('recusou', $this->aprovacoes()->atual(1)->situacao);
+        $this->assertNull($this->aprovacoes()->atual(1)->assinatura, 'Recusar não pede assinatura.');
         $this->assertSame(OsStatusTabela::id('Orçamento'), (int) $this->db->query('SELECT status_id FROM os WHERE idOs = 1')->row()->status_id);
 
         $andamento = $this->link(2);
-        $pagina = $this->pagina($this->osModel(), ['token' => $andamento, 'decisao' => 'aprovar'], 'post');
+        $pagina = $this->pagina($this->osModel(), ['token' => $andamento, 'decisao' => 'aprovar', 'assinatura' => $this->assinatura()], 'post');
         $pagina->responder();
         $this->assertSame('aprovou', $this->aprovacoes()->atual(2)->situacao);
         $this->assertSame(OsStatusTabela::id('Em Andamento'), (int) $this->db->query('SELECT status_id FROM os WHERE idOs = 2')->row()->status_id, 'OS em andamento não volta para Aprovado.');
+        $this->assertSame(0, (int) $this->db->query('SELECT COUNT(*) AS n FROM os_historico')->row()->n);
+    }
+
+    /** PNG de 1x1 em data URL, como o canvas manda. */
+    private function assinatura(): string
+    {
+        return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    }
+
+    public function testAprovarSemAssinaturaVoltaComOAviso(): void
+    {
+        $this->criarBanco();
+        $token = $this->link(1);
+
+        foreach ([[null, 'Assine no quadro para aprovar.'], ['data:image/png;base64,bmFvLWUtcG5n', 'A assinatura não chegou certa. Limpe o quadro e assine de novo.']] as [$valor, $aviso]) {
+            $pagina = $this->pagina($this->osModel(), ['token' => $token, 'decisao' => 'aprovar', 'observacao' => 'Pode fazer', 'assinatura' => $valor], 'post');
+            $pagina->responder();
+            $this->assertSame(422, $pagina->output->status);
+            $this->assertNull($pagina->voltouPara);
+            $this->assertSame('pendente', $pagina->load->dados['estado']);
+            $this->assertSame($aviso, $pagina->load->dados['erro']);
+            $this->assertSame('Pode fazer', $pagina->load->dados['observacao'], 'O recado não se perde.');
+        }
+
+        $this->assertSame('pendente', $this->aprovacoes()->atual(1)->situacao);
+        $this->assertSame(OsStatusTabela::id('Orçamento'), (int) $this->db->query('SELECT status_id FROM os WHERE idOs = 1')->row()->status_id);
         $this->assertSame(0, (int) $this->db->query('SELECT COUNT(*) AS n FROM os_historico')->row()->n);
     }
 
@@ -579,7 +607,7 @@ final class OsAprovacaoTest extends MaposTestCase
         $base = ['emitente' => (object) ['nome' => 'Oficina ' . $xss, 'telefone' => '(54) 3333-4444'], 'nome_sistema' => 'Mecanica'];
         $link = (object) ['situacao' => 'pendente', 'expira_em' => '2026-12-20 10:00:00', 'respondido_em' => null];
 
-        $pendente = $this->renderizar('aprovacao/ver', $base + [
+        $pendente = $this->renderizar('aprovacao/ver', $pendenteDados = $base + [
             'estado' => 'pendente',
             'link' => $link,
             'token' => str_repeat('a', 64),
@@ -590,7 +618,7 @@ final class OsAprovacaoTest extends MaposTestCase
             'revisao' => ['pneus' => ['estado' => 'trocar', 'obs' => 'Careca ' . $xss]],
         ]);
 
-        $this->assertStringNotContainsString('<script', $pendente);
+        $this->assertStringNotContainsString('<script>', $pendente);
         $this->assertStringContainsString('Orçamento da OS #5', $pendente);
         $this->assertStringContainsString('2 × Filtro &lt;script&gt;', $pendente);
         $this->assertStringContainsString('R$ 120,00', $pendente);
@@ -599,10 +627,19 @@ final class OsAprovacaoTest extends MaposTestCase
         $this->assertStringContainsString('name="decisao" value="aprovar"', $pendente);
         $this->assertStringContainsString('name="token" value="' . str_repeat('a', 64) . '"', $pendente);
         $this->assertStringContainsString('ABC1D23', $pendente);
+        $this->assertStringContainsString('data-assinatura-quadro', $pendente);
+        $this->assertStringContainsString('data-module="aprovacao/assinar"', $pendente);
+        $this->assertMatchesRegularExpression('/data-assinatura-erro hidden/', $pendente, 'Sem erro, o aviso fica escondido.');
+
+        $comErro = $this->renderizar('aprovacao/ver', ['erro' => 'Assine ' . $xss, 'observacao' => 'Recado ' . $xss] + $pendenteDados);
+        $this->assertStringNotContainsString('<script>alert', $comErro);
+        $this->assertStringContainsString('Assine &lt;script&gt;', $comErro);
+        $this->assertStringContainsString('Recado &lt;script&gt;', $comErro);
+        $this->assertDoesNotMatchRegularExpression('/data-assinatura-erro hidden/', $comErro);
 
         foreach (['aprovou', 'recusou', 'indisponivel', 'invalido'] as $estado) {
             $html = $this->renderizar('aprovacao/ver', $base + ['estado' => $estado, 'link' => (object) ['respondido_em' => '2026-12-05 10:00:00']]);
-            $this->assertStringNotContainsString('<script', $html, $estado);
+            $this->assertStringNotContainsString('<script>', $html, $estado);
             $this->assertStringNotContainsString('name="decisao"', $html, $estado);
         }
     }
@@ -629,9 +666,11 @@ final class OsAprovacaoTest extends MaposTestCase
         $this->assertStringNotContainsString('orcamento/', $depois, 'Sem o link inteiro depois de recarregar.');
         $this->assertStringContainsString('Aguardando o cliente', $depois);
 
-        $respondido = $this->renderizar('os/partes/aprovacao', ['aprovacao_link' => null, 'pode' => ['editar' => false], 'aprovacao' => (object) ['situacao' => 'recusou', 'criado_em' => '2026-12-04 10:00:00', 'expira_em' => '2099-12-19 10:00:00', 'respondido_em' => '2026-12-05 11:00:00', 'ip' => '1.2.3.4', 'observacao' => 'Caro ' . $xss, 'total' => '120.00']] + $dados);
+        $respondido = $this->renderizar('os/partes/aprovacao', ['aprovacao_link' => null, 'pode' => ['editar' => false], 'aprovacao' => (object) ['situacao' => 'recusou', 'criado_em' => '2026-12-04 10:00:00', 'expira_em' => '2099-12-19 10:00:00', 'respondido_em' => '2026-12-05 11:00:00', 'ip' => '1.2.3.4', 'observacao' => 'Caro ' . $xss, 'total' => '120.00', 'assinatura' => 'data:image/png;base64,AAAA"' . $xss]] + $dados);
         $this->assertStringContainsString('O cliente recusou em 05/12/2026', $respondido);
         $this->assertStringContainsString('Caro &lt;script&gt;', $respondido);
+        $this->assertStringContainsString('alt="Assinatura do cliente na aprovação"', $respondido);
+        $this->assertStringNotContainsString('<script', $respondido);
         $this->assertStringNotContainsString('os/gerarAprovacao', $respondido, 'Sem o botão com a OS fechada.');
 
         $nada = $this->renderizar('os/partes/aprovacao', ['aprovacao' => null, 'aprovacao_link' => null, 'pode' => ['editar' => false]] + $dados);

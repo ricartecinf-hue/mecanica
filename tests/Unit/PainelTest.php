@@ -416,7 +416,7 @@ final class PainelTest extends MaposTestCase
     {
         $html = $this->renderizar(['hoje' => '2026-10-09', 'pode' => ['os' => false, 'vendas' => false, 'lancamentos' => false, 'balanco' => false, 'produtos' => false]]);
 
-        $this->assertStringContainsString('Bem-vindo ao Map-OS', $html);
+        $this->assertStringContainsString('Bem-vindo', $html);
         $this->assertStringNotContainsString('data-agenda', $html);
         $this->assertStringNotContainsString('painel-dados', $html);
         $this->assertStringNotContainsString('kpi', $html);

@@ -131,7 +131,7 @@ if ($pode['os']) {
     <?php } ?>
 
     <?php if ($kpis !== []) { ?>
-        <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <?php foreach ($kpis as $kpi) { ?>
                 <?= component('kpi-card', $kpi) ?>
             <?php } ?>
@@ -321,7 +321,7 @@ if ($pode['os']) {
     </div>
 
     <?php if ($pode === array_fill_keys(array_keys($pode), false)) { ?>
-        <?= component('empty-state', ['title' => 'Bem-vindo ao Map-OS', 'message' => 'Seu usuário ainda não tem permissão para ver os módulos do painel. Fale com o administrador.', 'icon' => 'house']) ?>
+        <?= component('empty-state', ['title' => 'Bem-vindo', 'message' => 'Seu usuário ainda não tem permissão para ver os módulos do painel. Fale com o administrador.', 'icon' => 'house']) ?>
     <?php } ?>
 </div>
 

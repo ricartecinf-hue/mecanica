@@ -124,7 +124,7 @@ if (! function_exists('configuracaoCampos')) {
                 'whats_numero_oficina' => ['destino' => 'config', 'tipo' => 'texto', 'rotulo' => 'WhatsApp que recebe os avisos', 'max' => 20, 'ajuda' => 'Com DDD. Pode ser o celular do dono ou do balcão.'],
             ],
             'api' => [
-                'API_ENABLED' => ['destino' => 'env', 'tipo' => 'bool_env', 'rotulo' => 'API ligada', 'ajuda' => 'Usada pelo aplicativo do Map-OS.'],
+                'API_ENABLED' => ['destino' => 'env', 'tipo' => 'bool_env', 'rotulo' => 'API ligada', 'ajuda' => 'Usada pelo aplicativo de celular.'],
                 'API_TOKEN_EXPIRE_TIME' => ['destino' => 'env', 'tipo' => 'opcao', 'rotulo' => 'Validade do token de acesso', 'opcoes' => ['300' => '5 minutos', '900' => '15 minutos', '1800' => '30 minutos', '3600' => '1 hora'], 'padrao' => '900', 'ajuda' => 'Quando vence, o aplicativo renova sozinho com o refresh token. Mais curto é mais seguro.'],
                 'API_REFRESH_TOKEN_EXPIRE_TIME' => ['destino' => 'env', 'tipo' => 'opcao', 'rotulo' => 'Sessão parada por até', 'opcoes' => ['86400' => '1 dia', '604800' => '1 semana', '2592000' => '30 dias', '7776000' => '90 dias'], 'padrao' => '2592000', 'ajuda' => 'Sem usar o aplicativo por mais tempo que isso, é preciso entrar de novo.'],
                 'API_SESSION_MAX_LIFETIME' => ['destino' => 'env', 'tipo' => 'opcao', 'rotulo' => 'Duração máxima de uma sessão', 'opcoes' => ['2592000' => '30 dias', '7776000' => '90 dias', '15552000' => '180 dias', '31536000' => '1 ano'], 'padrao' => '7776000', 'ajuda' => 'Mesmo em uso, depois desse prazo é preciso entrar de novo.'],

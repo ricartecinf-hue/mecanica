@@ -67,7 +67,7 @@ foreach ($campos as $nome => $def) {
 <div class="flex max-w-4xl flex-col gap-4 pt-2 pb-8" <?= js_module('configuracoes/configurar') ?>>
     <header>
         <h1 class="font-display text-heading-xl text-text">Configurações</h1>
-        <p class="text-caption text-muted">Preferências do Map-OS para todos os usuários.</p>
+        <p class="text-caption text-muted">Preferências do sistema para todos os usuários.</p>
     </header>
 
     <?= component('tabs', ['label' => 'Seções das configurações', 'items' => $abas]) ?>
@@ -151,7 +151,7 @@ foreach ($campos as $nome => $def) {
             <?php if ($aba === 'api') { ?>
                 <section class="<?= e($caixa) ?>" aria-labelledby="secao-api-url">
                     <h2 id="secao-api-url" class="text-heading-sm text-text">Endereço da API</h2>
-                    <p class="mt-1 mb-4 text-caption text-muted">Informe no aplicativo do Map-OS. Só responde com a API ligada. A documentação de todas as rotas fica em <?= component('link', ['label' => site_url('api/docs'), 'href' => site_url('api/docs'), 'attrs' => ['target' => '_blank', 'rel' => 'noopener']]) ?>.</p>
+                    <p class="mt-1 mb-4 text-caption text-muted">Informe no aplicativo de celular. Só responde com a API ligada. A documentação de todas as rotas fica em <?= component('link', ['label' => site_url('api/docs'), 'href' => site_url('api/docs'), 'attrs' => ['target' => '_blank', 'rel' => 'noopener']]) ?>.</p>
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
                         <div class="min-w-0 flex-1">
                             <?= component('input', ['name' => 'api_url_base', 'id' => 'config-api-url', 'label' => 'URL base', 'value' => site_url('api/v2'), 'readonly' => true, 'class' => 'font-mono text-caption']) ?>
@@ -161,7 +161,7 @@ foreach ($campos as $nome => $def) {
                     <?php if (! empty($api_qr)) { ?>
                         <div class="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
                             <img src="<?= e($api_qr) ?>" alt="QR code com o endereço da API" width="160" height="160" class="size-40 rounded-md border border-border">
-                            <p class="text-caption text-muted">No aplicativo do Map-OS, toque em <strong class="font-medium text-text">Escanear QR code do servidor</strong> e aponte a câmera para este código. Clientes podem usar o mesmo QR para entrar na área do cliente.</p>
+                            <p class="text-caption text-muted">No aplicativo de celular, toque em <strong class="font-medium text-text">Escanear QR code do servidor</strong> e aponte a câmera para este código. Clientes podem usar o mesmo QR para entrar na área do cliente.</p>
                         </div>
                     <?php } ?>
                 </section>

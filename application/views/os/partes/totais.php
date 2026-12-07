@@ -23,7 +23,7 @@ $descricaoDesconto = match (true) {
     default => 'Sem desconto',
 };
 ?>
-<div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <?= component('kpi-card', ['label' => 'Produtos', 'value' => dinheiro($totais['produtos']), 'icon' => 'package', 'caption' => $itens(count($produtos), 'item', 'itens')]) ?>
     <?= component('kpi-card', ['label' => 'Serviços', 'value' => dinheiro($totais['servicos']), 'icon' => 'wrench', 'caption' => $itens(count($servicos), 'serviço', 'serviços')]) ?>
     <?= component('kpi-card', ['label' => 'Desconto', 'value' => dinheiro($totais['desconto']), 'icon' => 'percent', 'caption' => $descricaoDesconto]) ?>

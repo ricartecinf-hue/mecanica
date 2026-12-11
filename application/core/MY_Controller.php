@@ -37,12 +37,13 @@ class MY_Controller extends CI_Controller
      * Mecanica: mensalidade atrasada (assinatura_situacao inadimplente, com o
      * Asaas configurado) troca todo o painel pela tela "Acesso suspenso",
      * com o link da fatura. AJAX recebe 402. O login, a página pública do
-     * orçamento e a área do cliente da oficina continuam funcionando.
+     * orçamento e a área do cliente da oficina continuam funcionando, e os
+     * usuários de ASSINATURA_ISENTOS (suporte) entram normalmente.
      */
     protected function exigirMensalidadeEmDia(): void
     {
         $this->load->helper('assinatura');
-        if (! assinaturaBloqueia($this->data['configuration'] ?? [], $_ENV)) {
+        if (! assinaturaBloqueia($this->data['configuration'] ?? [], $_ENV) || assinaturaIsento($this->session->userdata('email_admin'), $_ENV)) {
             return;
         }
 

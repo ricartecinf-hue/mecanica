@@ -73,6 +73,23 @@ if (! function_exists('assinaturaBloqueia')) {
     }
 }
 
+if (! function_exists('assinaturaIsento')) {
+    /**
+     * O usuário entra mesmo com a mensalidade atrasada? Só os e-mails de
+     * ASSINATURA_ISENTOS (o suporte), sem diferença de maiúsculas.
+     */
+    function assinaturaIsento($email, array $env): bool
+    {
+        $email = is_string($email) ? mb_strtolower(trim($email)) : '';
+        if ($email === '') {
+            return false;
+        }
+        $isentos = array_filter(array_map(static fn ($item) => mb_strtolower(trim($item)), explode(',', (string) ($env['ASSINATURA_ISENTOS'] ?? ''))));
+
+        return in_array($email, $isentos, true);
+    }
+}
+
 if (! function_exists('assinaturaSituacao')) {
     /**
      * Situação a partir das faturas: alguma vencida em aberto = inadimplente;

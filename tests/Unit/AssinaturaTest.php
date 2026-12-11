@@ -50,6 +50,14 @@ final class AssinaturaTest extends MaposTestCase
             $this->assertFalse(assinaturaBloqueia(['assinatura_situacao' => $situacao], self::ENV), $situacao);
         }
 
+        $env = ['ASSINATURA_ISENTOS' => ' Suporte@Exemplo.test , outro@exemplo.test'] + self::ENV;
+        $this->assertTrue(assinaturaIsento('suporte@exemplo.test', $env));
+        $this->assertTrue(assinaturaIsento('OUTRO@exemplo.test ', $env));
+        $this->assertFalse(assinaturaIsento('cliente@exemplo.test', $env), 'Quem não está na lista continua bloqueado.');
+        $this->assertFalse(assinaturaIsento('suporte@exemplo.test', self::ENV), 'Sem a lista, ninguém é isento.');
+        $this->assertFalse(assinaturaIsento('', ['ASSINATURA_ISENTOS' => ','] + self::ENV));
+        $this->assertFalse(assinaturaIsento(null, $env));
+
         $this->assertTrue(assinaturaConfere('tok', 'tok'));
         $this->assertFalse(assinaturaConfere('tok', 'TOK'));
         $this->assertFalse(assinaturaConfere('', ''), 'Segredo vazio nunca confere.');
@@ -263,7 +271,7 @@ final class AssinaturaTest extends MaposTestCase
 
     // --- Bloqueio do painel --------------------------------------------------
 
-    private function painel(string $situacao, bool $ajax): object
+    private function painel(string $situacao, bool $ajax, ?string $email = null): object
     {
         $controller = new class() extends MY_Controller {
             public $input;
@@ -319,10 +327,18 @@ final class AssinaturaTest extends MaposTestCase
                 return '<p>suspensa</p>';
             }
         };
-        $controller->session = new class() {
+        $controller->session = new class($email) {
+            public function __construct(private ?string $email)
+            {
+            }
+
             public function userdata($chave)
             {
-                return $chave === 'nome_admin' ? 'Fulano de Tal' : null;
+                return match ($chave) {
+                    'nome_admin' => 'Fulano de Tal',
+                    'email_admin' => $this->email,
+                    default => null,
+                };
             }
         };
         $controller->exigir();
@@ -346,6 +362,11 @@ final class AssinaturaTest extends MaposTestCase
         $ajax = $this->painel('inadimplente', true);
         $this->assertSame(402, $ajax->output->status);
         $this->assertStringContainsString('suspenso', json_decode($ajax->output->corpo, true)['message']);
+
+        $_ENV['ASSINATURA_ISENTOS'] = 'suporte@exemplo.test';
+        $this->assertFalse($this->painel('inadimplente', false, 'Suporte@Exemplo.test')->encerrou, 'O suporte entra mesmo com a mensalidade atrasada.');
+        $this->assertTrue($this->painel('inadimplente', false, 'dono@exemplo.test')->encerrou, 'Quem não está na lista continua bloqueado.');
+        unset($_ENV['ASSINATURA_ISENTOS']);
 
         unset($_ENV['ASSINATURA_ASAAS_API_KEY']);
         $this->assertFalse($this->painel('inadimplente', false)->encerrou, 'Sem o Asaas configurado, não bloqueia.');

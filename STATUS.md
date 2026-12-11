@@ -1,5 +1,13 @@
 # STATUS
 
+## 11/12/2026, branch master: suporte isento do bloqueio + celular
+- **Em produção** (commits a903c229 e 06ea0fe8, deploy 11/12/2026). Conferido: código novo no container, migrations ok, cron, login 200, `/install` 404. Testes: PHPUnit 1801 ok, PHPStan ok, cs-fixer ok, escape ok, JS 208 ok.
+- **O que entrou:** `ASSINATURA_ISENTOS` no `.env` (e-mails separados por vírgula; o do Ricardo já está em produção) entra no painel mesmo com a mensalidade atrasada. Cartões de resumo em 1 coluna no celular (Painel, resumo da OS, área do cliente). Textos sem "Map-OS".
+- **Situação:** a 1ª fatura (07/12) venceu sem pagamento; o painel da oficina está bloqueado desde então.
+- **Não testado:** entrar com o login do Ricardo em produção (precisa da senha dele).
+- **Pendente (decisão do Ricardo):** botão "Verificar atualização" em Configurações baixa o Map-OS original e sobrescreve o código do fork. Recomendado tirar a seção e bloquear as rotas.
+- **Do cliente:** Ricardo define a senha do 2º usuário (cadastrado em 07/12 como admin); a oficina conecta o WhatsApp.
+
 ## 06/12/2026, branch master: mensalidade pelo Asaas com bloqueio
 - **Em produção** (commit 0c3bf28e, deploy 06/12/2026; backup `db-20261206-1423-antes-assinatura.sql.gz`). Conferido: `.env` do volume com as 4 variáveis `ASSINATURA_*` (chave = a mesma conta Asaas do Zuni; senha do admin e token do webhook em `LOCAL.md`), `assinatura/admin` 200, webhook sem token 401, cron em `/etc/cron.d/mecanica`, migrations ok, login 200, `/install` 404. Decisão do Ricardo: todo sistema vendido cobra pelo Asaas e bloqueia sozinho sem pagamento.
 - **O que entrou:** tela `assinatura/admin` (senha própria) para criar a assinatura mensal no Asaas e pegar o link; webhook; conferência de hora em hora; "Acesso suspenso" no painel inteiro com o link da fatura e "Já paguei"; WhatsApp para quando bloqueado. Sem migration (usa `configuracoes`).

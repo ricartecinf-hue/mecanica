@@ -320,6 +320,24 @@ final class LayoutTest extends MaposTestCase
         }
     }
 
+    public function testLogoDaOficina(): void
+    {
+        $pasta = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'mapos-logo-' . uniqid();
+        mkdir($pasta);
+        touch($pasta . DIRECTORY_SEPARATOR . 'logo.png');
+
+        try {
+            $this->assertNull(layoutLogoUrl(null, $pasta, 'http://x/'));
+            $this->assertNull(layoutLogoUrl('', $pasta, 'http://x/'));
+            $this->assertNull(layoutLogoUrl('https://outro/assets/uploads/sumiu.png', $pasta, 'http://x/'));
+            $this->assertSame('http://x/assets/uploads/logo.png', layoutLogoUrl('https://dominio-antigo/assets/uploads/logo.png', $pasta, 'http://x/'));
+            $this->assertSame('http://x/assets/uploads/logo.png', layoutLogoUrl('../../logo.png', $pasta, 'http://x/'));
+        } finally {
+            unlink($pasta . DIRECTORY_SEPARATOR . 'logo.png');
+            rmdir($pasta);
+        }
+    }
+
     /**
      * A sidebar separa os itens em Operação, Financeiro e Sistema (#2917),
      * na ordem do mapa, e todo item de topo tem um desses grupos.

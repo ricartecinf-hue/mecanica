@@ -505,6 +505,7 @@ class MY_Controller extends CI_Controller
             'iniciais' => layoutIniciais($usuario),
             'avatar' => $avatar,
             'tem_foto' => $avatar !== base_url() . 'assets/img/User.png',
+            'logo' => layoutLogoDoEmitente(),
             'nome_sistema' => (string) (($configuracao['app_name'] ?? '') ?: 'Map-OS'),
             'versao' => (string) $this->config->item('app_version'),
             'acao' => is_array($acao) ? $acao : null,

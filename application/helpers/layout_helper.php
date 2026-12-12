@@ -46,6 +46,54 @@ if (! function_exists('layoutAvatarUrl')) {
     }
 }
 
+if (! function_exists('layoutLogoUrl')) {
+    /**
+     * URL da logo da oficina (emitente.url_logo), ou null quando não há logo
+     * ou o arquivo não existe mais. Só aceita arquivo de assets/uploads/.
+     *
+     * @param  string|null  $urlLogo       URL gravada em emitente.url_logo
+     * @param  string       $pastaUploads  Caminho físico de assets/uploads/
+     * @param  string       $baseUrl       base_url() com barra no fim
+     */
+    function layoutLogoUrl($urlLogo, string $pastaUploads, string $baseUrl): ?string
+    {
+        $arquivo = basename((string) parse_url((string) $urlLogo, PHP_URL_PATH));
+
+        if ($arquivo === '' || $arquivo === '.' || ! is_file(rtrim($pastaUploads, '/\\') . DIRECTORY_SEPARATOR . $arquivo)) {
+            return null;
+        }
+
+        return $baseUrl . 'assets/uploads/' . rawurlencode($arquivo);
+    }
+}
+
+if (! function_exists('layoutLogoDoEmitente')) {
+    /**
+     * Logo da oficina para o menu e as telas de entrada; null sem logo ou sem banco.
+     */
+    function layoutLogoDoEmitente(): ?string
+    {
+        static $logo = false;
+        if ($logo !== false) {
+            return $logo;
+        }
+
+        $ci = function_exists('get_instance') ? get_instance() : null;
+        if (! is_object($ci) || ! isset($ci->db)) {
+            return $logo = null;
+        }
+
+        try {
+            $linha = $ci->db->select('url_logo')->limit(1)->get('emitente')->row();
+            $logo = layoutLogoUrl($linha->url_logo ?? null, FCPATH . 'assets/uploads', base_url());
+        } catch (Throwable) {
+            $logo = null;
+        }
+
+        return $logo;
+    }
+}
+
 if (! function_exists('layoutMenu')) {
     /**
      * Itens do menu do painel.

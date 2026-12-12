@@ -7,7 +7,8 @@
  *   navegador com as regras do HTML (required, type, maxlength), aplica as
  *   máscaras (data-mascara) e põe o botão em carregamento; o servidor valida
  *   de novo e, com erro, devolve a tela com os valores e o erro em cada campo.
- * - Seções com título curto; campos em duas colunas a partir de 640px.
+ * - Seções com título curto; campos em duas colunas a partir de 640px. No PC
+ *   (1024px+) as seções ficam lado a lado, para caber sem rolar.
  * - Um único button-primary (Salvar), no fim do formulário; Cancelar é ghost.
  * - O módulo clientes/formulario (no wrapper) busca o endereço pelo CEP e os
  *   dados da empresa pelo CNPJ, só preenchendo campos vazios.
@@ -30,7 +31,7 @@ $campo = static fn (string $nome, array $props) => $props + [
 $caixa = 'rounded-xl border border-border bg-surface p-4 sm:p-6';
 $grade = 'mt-4 grid gap-4 sm:grid-cols-2';
 ?>
-<div class="flex max-w-4xl flex-col gap-4 pt-2 pb-8" <?= js_module('clientes/formulario') ?>>
+<div class="flex max-w-7xl flex-col gap-4 pt-2 pb-8" <?= js_module('clientes/formulario') ?>>
     <header>
         <h1 class="font-display text-heading-xl text-text"><?= e($editando ? 'Editar cliente' : 'Novo cliente') ?></h1>
         <p class="text-caption text-muted"><?= e($editando ? $cliente->nomeCliente : 'Cliente ou fornecedor. Só o nome é obrigatório.') ?></p>
@@ -42,9 +43,10 @@ $grade = 'mt-4 grid gap-4 sm:grid-cols-2';
         <?= component('alert', ['variant' => 'danger', 'message' => count($errosDeCampo) === 1 ? 'Confira o campo destacado.' : 'Confira os ' . count($errosDeCampo) . ' campos destacados.']) ?>
     <?php } ?>
 
-    <form method="post" action="<?= e(current_url()) ?>" novalidate class="flex flex-col gap-4" <?= js_module('formulario/padrao') ?>>
+    <form method="post" action="<?= e(current_url()) ?>" novalidate class="grid items-start gap-4 lg:grid-cols-2" <?= js_module('formulario/padrao') ?>>
         <input type="hidden" name="<?= e($this->security->get_csrf_token_name()) ?>" value="<?= e($this->security->get_csrf_hash()) ?>">
 
+        <div class="flex flex-col gap-4">
         <section class="<?= e($caixa) ?>" aria-labelledby="secao-identificacao">
             <h2 id="secao-identificacao" class="text-heading-sm text-text">Identificação</h2>
             <div class="<?= e($grade) ?>">
@@ -94,30 +96,14 @@ $grade = 'mt-4 grid gap-4 sm:grid-cols-2';
             </div>
         </section>
 
-        <section class="<?= e($caixa) ?>" aria-labelledby="secao-acesso">
-            <h2 id="secao-acesso" class="text-heading-sm text-text">Área do cliente</h2>
-            <p class="mt-0.5 text-caption text-muted">Acesso do cliente para acompanhar ordens de serviço, compras e cobranças.</p>
-            <div class="<?= e($grade) ?>">
-                <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-                    <?= component('input', [
-                        'name' => 'senha',
-                        'label' => 'Senha',
-                        'type' => 'password',
-                        'autocomplete' => 'new-password',
-                        'error' => $errosDeCampo['senha'] ?? null,
-                        'help' => $editando ? 'Deixe em branco para manter a senha atual.' : 'Sem senha, o acesso usa o CPF ou CNPJ, só os números.',
-                    ]) ?>
-                    <?= component('button', ['label' => 'Mostrar senha', 'icon' => 'eye', 'icon_only' => true, 'variant' => 'ghost', 'class' => 'mt-7', 'attrs' => ['data-mostrar-senha' => 'campo-senha', 'aria-controls' => 'campo-senha', 'aria-pressed' => 'false']]) ?>
-                </div>
-            </div>
-        </section>
+        </div>
 
+        <div class="flex flex-col gap-4">
         <section class="<?= e($caixa) ?>" aria-labelledby="secao-endereco">
             <h2 id="secao-endereco" class="text-heading-sm text-text">Endereço</h2>
             <p class="mt-0.5 text-caption text-muted">Digite o CEP para preencher o resto.</p>
             <div class="<?= e($grade) ?>">
                 <?= component('input', $campo('cep', ['label' => 'CEP', 'autocomplete' => 'postal-code', 'attrs' => ['data-mascara' => 'cep', 'inputmode' => 'numeric', 'maxlength' => 9]])) ?>
-                <div class="hidden sm:block" aria-hidden="true"></div>
                 <?= component('input', $campo('rua', ['label' => 'Rua', 'autocomplete' => 'address-line1', 'attrs' => ['maxlength' => 70]])) ?>
                 <div class="grid grid-cols-2 gap-4">
                     <?= component('input', $campo('numero', ['label' => 'Número', 'attrs' => ['maxlength' => 15]])) ?>
@@ -139,7 +125,27 @@ $grade = 'mt-4 grid gap-4 sm:grid-cols-2';
             </div>
         </section>
 
-        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <section class="<?= e($caixa) ?>" aria-labelledby="secao-acesso">
+            <h2 id="secao-acesso" class="text-heading-sm text-text">Área do cliente</h2>
+            <p class="mt-0.5 text-caption text-muted">Acesso do cliente para acompanhar ordens de serviço, compras e cobranças.</p>
+            <div class="<?= e($grade) ?>">
+                <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                    <?= component('input', [
+                        'name' => 'senha',
+                        'label' => 'Senha',
+                        'type' => 'password',
+                        'autocomplete' => 'new-password',
+                        'error' => $errosDeCampo['senha'] ?? null,
+                        'help' => $editando ? 'Deixe em branco para manter a senha atual.' : 'Sem senha, o acesso usa o CPF ou CNPJ, só os números.',
+                    ]) ?>
+                    <?= component('button', ['label' => 'Mostrar senha', 'icon' => 'eye', 'icon_only' => true, 'variant' => 'ghost', 'class' => 'mt-7', 'attrs' => ['data-mostrar-senha' => 'campo-senha', 'aria-controls' => 'campo-senha', 'aria-pressed' => 'false']]) ?>
+                </div>
+            </div>
+        </section>
+
+        </div>
+
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end lg:col-span-2">
             <?= component('button', ['label' => 'Cancelar', 'variant' => 'ghost', 'href' => site_url('clientes')]) ?>
             <?= component('button', ['label' => $editando ? 'Salvar alterações' : 'Cadastrar cliente', 'icon' => 'save', 'type' => 'submit', 'attrs' => ['data-rotulo-carregando' => 'Salvando…']]) ?>
         </div>

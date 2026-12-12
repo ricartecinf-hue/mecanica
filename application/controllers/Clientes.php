@@ -109,7 +109,9 @@ class Clientes extends MY_Controller
         }
 
         $this->data['cliente'] = $cliente;
-        $this->data['valores'] = clienteValoresDoFormulario($this->input->method() === 'post' ? $this->input->post() : null, $cliente);
+        $emitente = $cliente === null ? $this->db->limit(1)->get('emitente')->row() : null;
+        $padrao = ['cidade' => (string) ($emitente->cidade ?? ''), 'estado' => strtoupper((string) ($emitente->uf ?? ''))];
+        $this->data['valores'] = clienteValoresDoFormulario($this->input->method() === 'post' ? $this->input->post() : null, $cliente, $padrao);
         $this->data['erros'] = $erros;
         $this->data['view'] = 'clientes/formulario';
 

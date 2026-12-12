@@ -94,6 +94,15 @@ final class ClientesFormularioTest extends MaposTestCase
         $novo = clienteValoresDoFormulario(null, null);
         $this->assertSame('', $novo['nomeCliente']);
         $this->assertFalse($novo['fornecedor']);
+        $this->assertSame('', $novo['cidade']);
+
+        // Cadastro novo abre com a cidade e a UF do emitente; edição e reenvio ignoram o padrão.
+        $padrao = ['cidade' => 'Farroupilha', 'estado' => 'RS'];
+        $novoComPadrao = clienteValoresDoFormulario(null, null, $padrao);
+        $this->assertSame('Farroupilha', $novoComPadrao['cidade']);
+        $this->assertSame('RS', $novoComPadrao['estado']);
+        $this->assertSame('SP', clienteValoresDoFormulario(null, $cliente, $padrao)['estado']);
+        $this->assertSame('', clienteValoresDoFormulario(['nomeCliente' => 'Bia'], null, $padrao)['cidade']);
     }
 
     public function testUfsDoBrasil(): void

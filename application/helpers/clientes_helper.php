@@ -58,7 +58,7 @@ if (! function_exists('clienteValoresDoFormulario')) {
      * @param  object|null  $cliente
      * @return array<string, string|bool>
      */
-    function clienteValoresDoFormulario($post, ?object $cliente): array
+    function clienteValoresDoFormulario($post, ?object $cliente, array $padrao = []): array
     {
         $valores = [];
         foreach (CLIENTE_CAMPOS_TEXTO as $campo) {
@@ -70,6 +70,13 @@ if (! function_exists('clienteValoresDoFormulario')) {
         }
 
         $valores['fornecedor'] = is_array($post) ? ! empty($post['fornecedor']) : (bool) ($cliente->fornecedor ?? false);
+
+        // Cadastro novo abre com a cidade e a UF padrão (as do emitente); edição e reenvio não mudam.
+        if (! is_array($post) && $cliente === null) {
+            foreach (['cidade', 'estado'] as $campo) {
+                $valores[$campo] = trim((string) ($padrao[$campo] ?? ''));
+            }
+        }
 
         return $valores;
     }

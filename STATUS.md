@@ -1,5 +1,13 @@
 # STATUS
 
+## 11/12/2026, branch master: SS liberada, dados de teste zerados, cadastro de cliente compacto
+
+- Fatura de dez/2026 da SS: vencimento ajustado pela API para 11/12, sem multa e juros; paga (CONFIRMED), sistema `ativo`. Fatura de jan/2027 ainda com multa/juros de 2%, vence 07/01; assinatura com próximo vencimento 11/02/2027.
+- Produção zerada a pedido do Ricardo: TRUNCATE em clientes, veiculos, os, os_historico, lancamentos, logs (eram testes dele). Mantidos usuários, emitente, configurações, assinatura.
+- Cadastro de cliente: no PC (lg) seções em 2 colunas; cliente novo abre com cidade/UF do emitente (`clienteValoresDoFormulario(..., $padrao)`). Testes: PHPUnit 1801 ok, PHPStan ok, CS ok, JS 208 ok. Deploy feito (login 200, /install 404, migrations ok). Layout não conferido no navegador.
+- Decisão: produção é só da SS; vira SaaS ao vender a 2ª oficina.
+- Pendente: logo da SS em Emitente; WhatsApp da oficina; decisão do botão "Verificar atualização" (A tirar / B manter); consulta de placa/peças (Ricardo quer grátis, só pesquisado).
+
 ## 11/12/2026, branch master: suporte isento do bloqueio + celular
 - **Em produção** (commits a903c229 e 06ea0fe8, deploy 11/12/2026). Conferido: código novo no container, migrations ok, cron, login 200, `/install` 404. Testes: PHPUnit 1801 ok, PHPStan ok, cs-fixer ok, escape ok, JS 208 ok.
 - **O que entrou:** `ASSINATURA_ISENTOS` no `.env` (e-mails separados por vírgula; o do Ricardo já está em produção) entra no painel mesmo com a mensalidade atrasada. Cartões de resumo em 1 coluna no celular (Painel, resumo da OS, área do cliente). Textos sem "Map-OS".

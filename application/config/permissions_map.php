@@ -32,6 +32,11 @@ defined('BASEPATH') or exit('No direct script access allowed');
 */
 
 $config['permissions_map'] = [
+    // Manual de uso (Mecanica): todo usuário logado lê.
+    'Ajuda' => [
+        'index' => '*',
+    ],
+
     'Arquivos' => [
         'index' => 'vArquivo',
         'gerenciar' => 'vArquivo',

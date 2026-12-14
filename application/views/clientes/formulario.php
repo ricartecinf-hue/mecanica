@@ -58,7 +58,7 @@ $grade = 'mt-4 grid gap-4 sm:grid-cols-2';
                     </div>
                 </fieldset>
 
-                <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:col-span-2">
                     <?= component('input', $campo('documento', [
                         'label' => 'CPF ou CNPJ',
                         'help' => 'Com ou sem pontuação.',
@@ -110,7 +110,7 @@ $grade = 'mt-4 grid gap-4 sm:grid-cols-2';
                     <?= component('input', $campo('complemento', ['label' => 'Complemento', 'autocomplete' => 'address-line2', 'attrs' => ['maxlength' => 45]])) ?>
                 </div>
                 <?= component('input', $campo('bairro', ['label' => 'Bairro', 'attrs' => ['maxlength' => 45]])) ?>
-                <div class="grid grid-cols-[minmax(0,1fr)_7rem] gap-4">
+                <div class="grid grid-cols-[minmax(0,1fr)_7rem] gap-4 sm:col-span-2">
                     <?= component('input', $campo('cidade', ['label' => 'Cidade', 'autocomplete' => 'address-level2', 'attrs' => ['maxlength' => 45]])) ?>
                     <?= component('select', [
                         'name' => 'estado',

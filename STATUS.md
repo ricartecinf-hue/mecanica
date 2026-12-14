@@ -1,5 +1,13 @@
 # STATUS
 
+## 14/12/2026, branch master: Ajuda (manual com fotos) + correção do cadastro de cliente
+
+- Objetivo (opção A aprovada): tela Ajuda dentro do sistema, menu Sistema, com passo a passo e fotos; link para mandar no WhatsApp. Pronto quando: aparece no menu, todos os assuntos com fotos, legível no celular, testes passam, Ricardo confere no ar.
+- Feito: 18 tópicos (primeiro acesso, painel, cliente, veículo, OS, serviços/peças, checklist, aprovação por link, status, imprimir, faturar, financeiro, histórico por placa, cadastros, WhatsApp, usuários, oficina, dúvidas), 17 fotos WebP (472 KB), busca e "Imprimir ou salvar PDF". Cadastro de cliente: CPF/CNPJ e Cidade ocupam a linha toda (estavam espremidos no PC).
+- Testes: PHPUnit 1808 ok, PHPStan ok, cs-fixer ok, checks ok, JS 211 ok. Conferido na cópia de teste (PC e 390px, sem rolagem lateral; busca e estado vazio). Cópia apagada.
+- Não testado: a impressão em PDF da Ajuda; foto da aba WhatsApp (a cópia não tinha a Evolution, ficou só texto).
+- Próximo: deploy com ok do Ricardo; mandar o link `/index.php/ajuda` para a SS.
+
 ## 11/12/2026, branch master: SS liberada, dados de teste zerados, cadastro de cliente compacto
 
 - Fatura de dez/2026 da SS: vencimento ajustado pela API para 11/12, sem multa e juros; paga (CONFIRMED), sistema `ativo`. Fatura de jan/2027 ainda com multa/juros de 2%, vence 07/01; assinatura com próximo vencimento 11/02/2027.

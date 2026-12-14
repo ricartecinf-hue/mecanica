@@ -160,6 +160,7 @@ if (! function_exists('layoutMenu')) {
                     ['label' => 'Backup', 'url' => 'mapos/backup', 'rota' => ['Mapos', 'backup'], 'ativo' => ['Mapos/backup']],
                 ],
             ],
+            ['grupo' => 'Sistema', 'label' => 'Ajuda', 'icon' => 'circle-help', 'url' => 'ajuda', 'rota' => ['Ajuda', 'index'], 'ativo' => ['Ajuda']],
         ];
     }
 }

@@ -130,7 +130,8 @@ final class LayoutTest extends MaposTestCase
     {
         $menu = layoutMenuVisivel(layoutMenu(), $this->permite([]), 'Mapos', 'index');
 
-        $this->assertSame(['Início'], self::rotulos($menu));
+        // A Ajuda também é de qualquer logado.
+        $this->assertSame(['Início', 'Ajuda'], self::rotulos($menu));
     }
 
     /**
@@ -160,7 +161,7 @@ final class LayoutTest extends MaposTestCase
         }
 
         foreach ($conjuntos as $conjunto) {
-            $esperado = ['Início'];
+            $esperado = ['Início', 'Ajuda'];
             foreach ($itens as [$url, $permissao]) {
                 if (in_array($permissao, $conjunto, true)) {
                     $esperado[] = $rotuloPorUrl[$url];
@@ -186,7 +187,7 @@ final class LayoutTest extends MaposTestCase
         $menu = layoutMenuVisivel(layoutMenu(), $this->permite(['rCliente', 'cUsuario', 'cBackup']), 'Mapos', 'index');
 
         $this->assertSame(
-            ['Início', 'Relatórios > Clientes', 'Configurações > Usuários', 'Configurações > Backup'],
+            ['Início', 'Relatórios > Clientes', 'Configurações > Usuários', 'Configurações > Backup', 'Ajuda'],
             self::rotulos($menu)
         );
     }
@@ -219,7 +220,7 @@ final class LayoutTest extends MaposTestCase
 
         $menu = layoutMenuVisivel(layoutMenu(), $this->permite($todas), 'Mapos', 'index');
 
-        $this->assertCount(10 + 8 + 8, self::rotulos($menu));
+        $this->assertCount(10 + 8 + 8 + 1, self::rotulos($menu));
     }
 
     /**
@@ -355,14 +356,14 @@ final class LayoutTest extends MaposTestCase
 
         $this->assertSame(['Operação', 'Financeiro', 'Sistema'], array_column($grupos, 'label'));
         $this->assertSame('Início', $grupos[0]['itens'][0]['label']);
-        $this->assertSame('Configurações', end($grupos[2]['itens'])['label']);
+        $this->assertSame('Ajuda', end($grupos[2]['itens'])['label']);
     }
 
     public function testGrupoSemItemVisivelNaoApareceNaSidebar(): void
     {
         $grupos = layoutMenuGrupos(layoutMenuVisivel(layoutMenu(), $this->permite(['vCliente']), 'Mapos', 'index'));
 
-        $this->assertSame(['Operação'], array_column($grupos, 'label'));
+        $this->assertSame(['Operação', 'Sistema'], array_column($grupos, 'label'));
         $this->assertSame(['Início', 'Cliente / Fornecedor'], array_column($grupos[0]['itens'], 'label'));
     }
 
